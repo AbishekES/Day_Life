@@ -1,8 +1,4 @@
-# day_life
-
-A new Flutter project.
-
-## Getting Started
+# Day_Life
 
 This project is a starting point for a Flutter application.
 
