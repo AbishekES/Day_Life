@@ -9,8 +9,8 @@ import '../../presentation/screens/splash/splash_screen.dart';
 import '../../presentation/screens/onboarding/onboarding_screen.dart';
 
 /// App router configuration
-final GoRouter appRouter = GoRouter(
-  initialLocation: RouteNames.splash,
+GoRouter createAppRouter({required String initialLocation}) => GoRouter(
+  initialLocation: initialLocation,
   debugLogDiagnostics: true,
   routes: [
     // Splash Screen
