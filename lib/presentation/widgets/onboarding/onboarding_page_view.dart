@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 
-
 /// Data model for a single onboarding slide
 class OnboardingSlide {
   const OnboardingSlide({
@@ -71,10 +70,7 @@ class _OnboardingPageViewState extends State<OnboardingPageView>
         final slide = widget.slides[index];
         final isActive = index == widget.currentPage;
 
-        return _OnboardingSlideWidget(
-          slide: slide,
-          isActive: isActive,
-        );
+        return _OnboardingSlideWidget(slide: slide, isActive: isActive);
       },
     );
   }
@@ -82,10 +78,7 @@ class _OnboardingPageViewState extends State<OnboardingPageView>
 
 /// Individual slide widget with animated entrance
 class _OnboardingSlideWidget extends StatefulWidget {
-  const _OnboardingSlideWidget({
-    required this.slide,
-    required this.isActive,
-  });
+  const _OnboardingSlideWidget({required this.slide, required this.isActive});
 
   final OnboardingSlide slide;
   final bool isActive;
@@ -107,9 +100,10 @@ class _OnboardingSlideWidgetState extends State<_OnboardingSlideWidget>
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-    );
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
     _slideAnimation = Tween<Offset>(
       begin: const Offset(0, 0.3),
       end: Offset.zero,
@@ -121,9 +115,26 @@ class _OnboardingSlideWidgetState extends State<_OnboardingSlideWidget>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller
+        ..duration = Duration.zero
+        ..value = widget.isActive ? 1 : 0;
+    } else {
+      _controller.duration = const Duration(milliseconds: 600);
+      if (widget.isActive && _controller.status == AnimationStatus.dismissed) {
+        _controller.forward();
+      }
+    }
+  }
+
+  @override
   void didUpdateWidget(covariant _OnboardingSlideWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isActive && !oldWidget.isActive) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = widget.isActive ? 1 : 0;
+    } else if (widget.isActive && !oldWidget.isActive) {
       _controller.forward(from: 0);
     } else if (!widget.isActive && oldWidget.isActive) {
       _controller.reverse();
@@ -145,34 +156,55 @@ class _OnboardingSlideWidgetState extends State<_OnboardingSlideWidget>
       builder: (context, child) {
         return FadeTransition(
           opacity: _fadeAnimation,
-          child: SlideTransition(
-            position: _slideAnimation,
-            child: child,
-          ),
+          child: SlideTransition(position: _slideAnimation, child: child),
         );
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _buildIcon(theme),
-            const SizedBox(height: 40),
-            _buildTitle(theme),
-            const SizedBox(height: 16),
-            _buildSubtitle(theme),
-            const SizedBox(height: 48),
-            widget.slide.previewBuilder(context),
-          ],
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final compact =
+                constraints.maxHeight < 600 ||
+                constraints.maxWidth > constraints.maxHeight;
+            final iconSize = constraints.maxHeight < 600
+                ? 64.0
+                : constraints.maxHeight < 760
+                ? 78.0
+                : 100.0;
+
+            return SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 20 : 24,
+                    vertical: compact ? 8 : 16,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _buildIcon(theme, iconSize),
+                      SizedBox(height: compact ? 16 : 32),
+                      _buildTitle(theme),
+                      SizedBox(height: compact ? 10 : 16),
+                      _buildSubtitle(theme),
+                      SizedBox(height: compact ? 18 : 32),
+                      widget.slide.previewBuilder(context),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildIcon(ThemeData theme) {
+  Widget _buildIcon(ThemeData theme, double size) {
     return Container(
-      width: 100,
-      height: 100,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: RadialGradient(
@@ -194,7 +226,7 @@ class _OnboardingSlideWidgetState extends State<_OnboardingSlideWidget>
       child: Center(
         child: Icon(
           widget.slide.icon,
-          size: 48,
+          size: size * .48,
           color: widget.slide.accentColor,
         ),
       ),
@@ -246,7 +278,9 @@ class OnboardingPageIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = activeColor ?? theme.colorScheme.primary;
-    final inactive = inactiveColor ?? theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3);
+    final inactive =
+        inactiveColor ??
+        theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -319,7 +353,10 @@ class OnboardingActions extends StatelessWidget {
             TextButton(
               onPressed: onSkip,
               style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
