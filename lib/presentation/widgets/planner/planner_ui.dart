@@ -413,7 +413,7 @@ class _PlannerEntranceState extends State<PlannerEntrance>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 260),
+      duration: const Duration(milliseconds: 250),
     );
     final curved = CurvedAnimation(
       parent: _controller,
@@ -421,7 +421,7 @@ class _PlannerEntranceState extends State<PlannerEntrance>
     );
     _opacity = Tween<double>(begin: 0, end: 1).animate(curved);
     _offset = Tween<Offset>(
-      begin: const Offset(0, .035),
+      begin: const Offset(0, .02),
       end: Offset.zero,
     ).animate(curved);
   }

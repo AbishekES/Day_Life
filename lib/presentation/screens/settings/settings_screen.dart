@@ -1,9 +1,54 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/constants/route_names.dart';
+import '../../../core/auth/auth_session_controller.dart';
 import '../../widgets/planner/planner_ui.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, required this.authSession});
+
+  final AuthSessionController authSession;
+
+  Future<void> _signOut(BuildContext context) async {
+    try {
+      await authSession.signOut();
+      if (context.mounted) context.go(RouteNames.login);
+    } on FirebaseAuthException catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message ?? 'Could not sign out.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _resendVerification(BuildContext context) async {
+    try {
+      await authSession.sendEmailVerification();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Verification email sent.')),
+        );
+      }
+    } on FirebaseAuthException catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              error.message ?? 'Could not send verification email.',
+            ),
+          ),
+        );
+      }
+    } on StateError catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -12,7 +57,7 @@ class SettingsScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const PlannerEntrance(
+          PlannerEntrance(
             child: PlannerCard(
               padding: 20,
               child: Row(
@@ -35,7 +80,10 @@ class SettingsScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Your DayLife',
+                          authSession.isGuestSession
+                              ? 'Guest preview'
+                              : authSession.currentUser?.displayName ??
+                                    'Your DayLife',
                           style: TextStyle(
                             color: PlannerColors.ink,
                             fontSize: 17,
@@ -44,7 +92,10 @@ class SettingsScreen extends StatelessWidget {
                         ),
                         SizedBox(height: 4),
                         Text(
-                          'Personal planner · Local preview',
+                          authSession.isGuestSession
+                              ? 'Local UI inspection session'
+                              : authSession.currentUser?.email ??
+                                    'Personal planner',
                           style: TextStyle(
                             color: PlannerColors.muted,
                             fontSize: 13,
@@ -55,6 +106,48 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   Icon(Icons.chevron_right, color: PlannerColors.muted),
                 ],
+              ),
+            ),
+          ),
+          if (authSession.currentUser?.emailVerified == false) ...[
+            const SizedBox(height: 12),
+            PlannerEntrance(
+              delay: 25,
+              child: PlannerPress(
+                child: OutlinedButton.icon(
+                  onPressed: () => _resendVerification(context),
+                  icon: const Icon(Icons.mark_email_unread_outlined),
+                  label: const Text('Resend verification email'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: PlannerColors.blue,
+                    side: const BorderSide(color: PlannerColors.line),
+                    minimumSize: const Size.fromHeight(46),
+                  ),
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 22),
+          PlannerEntrance(
+            delay: 35,
+            child: PlannerPress(
+              child: OutlinedButton.icon(
+                onPressed: () => _signOut(context),
+                icon: Icon(
+                  authSession.isGuestSession
+                      ? Icons.logout_rounded
+                      : Icons.person_off_outlined,
+                ),
+                label: Text(
+                  authSession.isGuestSession ? 'Exit Guest Mode' : 'Sign out',
+                ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: PlannerColors.pink,
+                  side: BorderSide(
+                    color: PlannerColors.pink.withValues(alpha: .4),
+                  ),
+                  minimumSize: const Size.fromHeight(48),
+                ),
               ),
             ),
           ),

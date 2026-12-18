@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../app/constants/route_names.dart';
+import '../../../core/auth/auth_session_controller.dart';
 import '../../widgets/planner/planner_ui.dart';
 
 class AuthEntryLayout extends StatelessWidget {
@@ -12,11 +12,17 @@ class AuthEntryLayout extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.form,
+    required this.authSession,
+    this.errorMessage,
+    this.onContinueAsGuest,
   });
 
   final String title;
   final String subtitle;
   final Widget form;
+  final AuthSessionController authSession;
+  final String? errorMessage;
+  final VoidCallback? onContinueAsGuest;
 
   @override
   Widget build(BuildContext context) {
@@ -27,13 +33,6 @@ class AuthEntryLayout extends StatelessWidget {
         foregroundColor: PlannerColors.ink,
         surfaceTintColor: Colors.transparent,
         title: const PlannerBrandTitle(title: 'DayLife'),
-        actions: [
-          TextButton(
-            onPressed: () => context.go(RouteNames.home),
-            child: const Text('Open planner'),
-          ),
-          const SizedBox(width: 8),
-        ],
       ),
       body: SafeArea(
         top: false,
@@ -45,6 +44,17 @@ class AuthEntryLayout extends StatelessWidget {
                 constraints.maxWidth > constraints.maxHeight;
             const verticalPadding = 16.0;
             const bottomPadding = 24.0;
+            final entry = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                form,
+                AuthSupportActions(
+                  authSession: authSession,
+                  errorMessage: errorMessage,
+                  onContinueAsGuest: onContinueAsGuest,
+                ),
+              ],
+            );
 
             return SingleChildScrollView(
               physics: const ClampingScrollPhysics(),
@@ -71,7 +81,7 @@ class AuthEntryLayout extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 32),
-                              Expanded(child: form),
+                              Expanded(child: entry),
                             ],
                           )
                         : Column(
@@ -85,7 +95,7 @@ class AuthEntryLayout extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(height: compact ? 18 : 28),
-                              form,
+                              entry,
                             ],
                           ),
                   ),
@@ -97,6 +107,122 @@ class AuthEntryLayout extends StatelessWidget {
       ),
     );
   }
+}
+
+class AuthSupportActions extends StatelessWidget {
+  const AuthSupportActions({
+    super.key,
+    required this.authSession,
+    this.errorMessage,
+    this.onContinueAsGuest,
+  });
+
+  final AuthSessionController authSession;
+  final String? errorMessage;
+  final VoidCallback? onContinueAsGuest;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (errorMessage != null) ...[
+          const SizedBox(height: 12),
+          AuthMessage(message: errorMessage!, isError: true),
+        ],
+        if (!authSession.isFirebaseConfigured &&
+            authSession.configurationError != null) ...[
+          const SizedBox(height: 12),
+          AuthMessage(
+            message:
+                '${authSession.configurationError} Configure this platform '
+                'with FlutterFire before using online sign-in.',
+          ),
+        ],
+        if (AuthSessionController.guestModeEnabled &&
+            onContinueAsGuest != null) ...[
+          const SizedBox(height: 16),
+          PlannerPress(
+            child: OutlinedButton.icon(
+              onPressed: onContinueAsGuest,
+              icon: const Icon(Icons.visibility_outlined),
+              label: const Text('Continue as Guest'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: PlannerColors.blue,
+                side: const BorderSide(color: PlannerColors.line),
+                minimumSize: const Size.fromHeight(50),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(13),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Guest Mode is an explicit, local UI-inspection session. '
+            'No account is created or data synced.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: PlannerColors.muted,
+              fontSize: 11,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class AuthMessage extends StatelessWidget {
+  const AuthMessage({super.key, required this.message, this.isError = false});
+
+  final String message;
+  final bool isError;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isError ? PlannerColors.pink : PlannerColors.cyan;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: .3)),
+      ),
+      child: Text(
+        message,
+        style: TextStyle(color: color, fontSize: 13, height: 1.4),
+      ),
+    );
+  }
+}
+
+String authErrorMessage(Object error) {
+  if (error is FirebaseAuthException) {
+    return switch (error.code) {
+      'invalid-credential' ||
+      'wrong-password' ||
+      'user-not-found' => 'Email or password is incorrect.',
+      'email-already-in-use' => 'An account already uses this email.',
+      'weak-password' => 'Choose a stronger password.',
+      'invalid-email' => 'Enter a valid email address.',
+      'too-many-requests' => 'Too many attempts. Try again shortly.',
+      'account-exists-with-different-credential' =>
+        'This email uses another sign-in method.',
+      'operation-not-allowed' =>
+        'This sign-in method is not enabled for the Firebase project.',
+      'invalid-phone-number' => 'Enter a phone number in international format.',
+      'invalid-verification-code' => 'That verification code is incorrect.',
+      'quota-exceeded' => 'SMS quota exceeded. Try again later.',
+      _ => error.message ?? 'Authentication failed (${error.code}).',
+    };
+  }
+  if (error is StateError) return error.message;
+  if (error is UnsupportedError) {
+    return error.message ?? 'This sign-in method is unavailable.';
+  }
+  return 'Could not complete sign-in. Please check your connection and try again.';
 }
 
 class _AuthBrandPanel extends StatelessWidget {
@@ -222,15 +348,21 @@ class AuthTextField extends StatefulWidget {
     required this.label,
     required this.hint,
     required this.icon,
+    this.controller,
+    this.validator,
     this.obscureText = false,
     this.keyboardType,
+    this.textInputAction,
   });
 
   final String label;
   final String hint;
   final IconData icon;
+  final TextEditingController? controller;
+  final String? Function(String?)? validator;
   final bool obscureText;
   final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
 
   @override
   State<AuthTextField> createState() => _AuthTextFieldState();
@@ -273,11 +405,13 @@ class _AuthTextFieldState extends State<AuthTextField> {
           width: _focused ? 1.5 : 1,
         ),
       ),
-      child: TextField(
+      child: TextFormField(
+        controller: widget.controller,
         focusNode: _focusNode,
         obscureText: widget.obscureText,
         keyboardType: widget.keyboardType,
-        textInputAction: TextInputAction.next,
+        textInputAction: widget.textInputAction ?? TextInputAction.next,
+        validator: widget.validator,
         style: const TextStyle(color: PlannerColors.ink),
         decoration: InputDecoration(
           labelText: widget.label,
@@ -301,9 +435,16 @@ class _AuthTextFieldState extends State<AuthTextField> {
 }
 
 class AuthPrimaryButton extends StatelessWidget {
-  const AuthPrimaryButton({super.key, required this.label});
+  const AuthPrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.isBusy = false,
+  });
 
   final String label;
+  final VoidCallback? onPressed;
+  final bool isBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -311,7 +452,7 @@ class AuthPrimaryButton extends StatelessWidget {
       child: SizedBox(
         width: double.infinity,
         child: FilledButton(
-          onPressed: null,
+          onPressed: onPressed,
           style: FilledButton.styleFrom(
             backgroundColor: PlannerColors.blue,
             foregroundColor: PlannerColors.shadowInk,
@@ -326,11 +467,60 @@ class AuthPrimaryButton extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
           ),
-          child: Row(
-            children: [
-              Expanded(child: Text(label)),
-              const Icon(Icons.arrow_forward_rounded, size: 20),
-            ],
+          child: isBusy
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: PlannerColors.shadowInk,
+                  ),
+                )
+              : Row(
+                  children: [
+                    Expanded(child: Text(label)),
+                    const Icon(Icons.arrow_forward_rounded, size: 20),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class AuthProviderButton extends StatelessWidget {
+  const AuthProviderButton({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+    this.isBusy = false,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+  final bool isBusy;
+
+  @override
+  Widget build(BuildContext context) {
+    return PlannerPress(
+      child: OutlinedButton.icon(
+        onPressed: onPressed,
+        icon: isBusy
+            ? const SizedBox(
+                width: 17,
+                height: 17,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Icon(icon, size: 19),
+        label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: PlannerColors.ink,
+          side: const BorderSide(color: PlannerColors.line),
+          minimumSize: const Size.fromHeight(48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(13),
           ),
         ),
       ),

@@ -2,6 +2,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../planner/planner_ui.dart';
+
 /// Data model for a single onboarding slide
 class OnboardingSlide {
   const OnboardingSlide({
@@ -40,25 +42,7 @@ class OnboardingPageView extends StatefulWidget {
   State<OnboardingPageView> createState() => _OnboardingPageViewState();
 }
 
-class _OnboardingPageViewState extends State<OnboardingPageView>
-    with TickerProviderStateMixin {
-  late final AnimationController _parallaxController;
-
-  @override
-  void initState() {
-    super.initState();
-    _parallaxController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
-  }
-
-  @override
-  void dispose() {
-    _parallaxController.dispose();
-    super.dispose();
-  }
-
+class _OnboardingPageViewState extends State<OnboardingPageView> {
   @override
   Widget build(BuildContext context) {
     return PageView.builder(
@@ -98,14 +82,14 @@ class _OnboardingSlideWidgetState extends State<_OnboardingSlideWidget>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: 260),
     );
     _fadeAnimation = Tween<double>(
       begin: 0.0,
       end: 1.0,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
     _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3),
+      begin: const Offset(0, 0.02),
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
@@ -122,7 +106,7 @@ class _OnboardingSlideWidgetState extends State<_OnboardingSlideWidget>
         ..duration = Duration.zero
         ..value = widget.isActive ? 1 : 0;
     } else {
-      _controller.duration = const Duration(milliseconds: 600);
+      _controller.duration = const Duration(milliseconds: 260);
       if (widget.isActive && _controller.status == AnimationStatus.dismissed) {
         _controller.forward();
       }
@@ -183,7 +167,7 @@ class _OnboardingSlideWidgetState extends State<_OnboardingSlideWidget>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _buildIcon(theme, iconSize),
+                      _buildIcon(iconSize),
                       SizedBox(height: compact ? 16 : 32),
                       _buildTitle(theme),
                       SizedBox(height: compact ? 10 : 16),
@@ -201,7 +185,7 @@ class _OnboardingSlideWidgetState extends State<_OnboardingSlideWidget>
     );
   }
 
-  Widget _buildIcon(ThemeData theme, double size) {
+  Widget _buildIcon(double size) {
     return Container(
       width: size,
       height: size,
@@ -278,6 +262,9 @@ class OnboardingPageIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = activeColor ?? theme.colorScheme.primary;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 240);
     final inactive =
         inactiveColor ??
         theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3);
@@ -289,7 +276,7 @@ class OnboardingPageIndicator extends StatelessWidget {
         return GestureDetector(
           onTap: onTap != null ? () => onTap!(index) : null,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
+            duration: duration,
             curve: Curves.easeOutCubic,
             margin: const EdgeInsets.symmetric(horizontal: 6),
             width: isActive ? 28 : 10,
@@ -350,22 +337,24 @@ class OnboardingActions extends StatelessWidget {
         children: [
           // Skip button (hidden on last page)
           if (!isLastPage)
-            TextButton(
-              onPressed: onSkip,
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
+            PlannerPress(
+              child: TextButton(
+                onPressed: onSkip,
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              child: Text(
-                skipText,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w500,
+                child: Text(
+                  skipText,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             )
@@ -373,18 +362,23 @@ class OnboardingActions extends StatelessWidget {
             const SizedBox(width: 80),
 
           // Next / Get Started button
-          FilledButton(
-            onPressed: isLastPage ? onGetStarted : onNext,
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+          PlannerPress(
+            child: FilledButton(
+              onPressed: isLastPage ? onGetStarted : onNext,
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 14,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
-            ),
-            child: Text(
-              isLastPage ? getStartedText : nextText,
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w600,
+              child: Text(
+                isLastPage ? getStartedText : nextText,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),

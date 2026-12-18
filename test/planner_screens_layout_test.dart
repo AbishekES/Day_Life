@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:day_life/app/router/app_router.dart';
 import 'package:day_life/app/theme/app_theme.dart';
+import 'package:day_life/core/auth/auth_session_controller.dart';
 
 void main() {
   const viewports = [
@@ -12,6 +13,7 @@ void main() {
     Size(1024, 600),
   ];
   const routes = [
+    '/',
     '/home',
     '/timeline',
     '/calendar',
@@ -32,8 +34,16 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         addTearDown(tester.view.resetPhysicalSize);
 
-        final router = createAppRouter(initialLocation: route);
+        final authSession = AuthSessionController.forTesting(
+          authenticated:
+              route != '/' && route != '/login' && route != '/register',
+        );
+        final router = createAppRouter(
+          initialLocation: route,
+          authSession: authSession,
+        );
         addTearDown(router.dispose);
+        addTearDown(authSession.dispose);
 
         await tester.pumpWidget(
           MaterialApp.router(
@@ -42,7 +52,12 @@ void main() {
             darkTheme: AppTheme.darkTheme,
           ),
         );
-        await tester.pump(const Duration(milliseconds: 600));
+        if (route == '/') {
+          await tester.pump(const Duration(seconds: 4));
+          await tester.pump(const Duration(milliseconds: 500));
+        } else {
+          await tester.pump(const Duration(milliseconds: 600));
+        }
 
         expect(tester.takeException(), isNull);
       });
@@ -58,8 +73,13 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         addTearDown(tester.view.resetPhysicalSize);
 
-        final router = createAppRouter(initialLocation: '/onboarding');
+        final authSession = AuthSessionController.forTesting();
+        final router = createAppRouter(
+          initialLocation: '/onboarding',
+          authSession: authSession,
+        );
         addTearDown(router.dispose);
+        addTearDown(authSession.dispose);
 
         await tester.pumpWidget(
           MaterialApp.router(

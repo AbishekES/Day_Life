@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/auth/auth_session_controller.dart';
 import '../../presentation/screens/auth/login_screen.dart';
 import '../../presentation/screens/auth/register_screen.dart';
 import '../../presentation/screens/calendar/calendar_screen.dart';
@@ -17,79 +18,131 @@ import '../../presentation/screens/timeline/timeline_screen.dart';
 import '../../presentation/widgets/planner/planner_ui.dart';
 import '../constants/route_names.dart';
 
-GoRouter createAppRouter({required String initialLocation}) => GoRouter(
-  initialLocation: initialLocation,
-  debugLogDiagnostics: true,
-  routes: [
-    GoRoute(
-      path: RouteNames.splash,
-      name: 'splash',
-      pageBuilder: (context, state) =>
-          _splashPage(context, state.pageKey, const SplashScreen()),
-    ),
-    GoRoute(
-      path: RouteNames.onboarding,
-      name: 'onboarding',
-      pageBuilder: (context, state) =>
-          _onboardingPage(context, state.pageKey, const OnboardingScreen()),
-    ),
-    GoRoute(
-      path: RouteNames.login,
-      name: 'login',
-      pageBuilder: (context, state) =>
-          _mainScreenPage(context, state.pageKey, const LoginScreen()),
-    ),
-    GoRoute(
-      path: RouteNames.register,
-      name: 'register',
-      pageBuilder: (context, state) =>
-          _mainScreenPage(context, state.pageKey, const RegisterScreen()),
-    ),
-    ShellRoute(
-      builder: (context, state, child) =>
-          PlannerAppShell(currentRoute: state.uri.path, child: child),
-      routes: [
-        GoRoute(
-          path: RouteNames.home,
-          name: 'home',
-          pageBuilder: (context, state) =>
-              _mainScreenPage(context, state.pageKey, const HomeScreen()),
+GoRouter createAppRouter({
+  required String initialLocation,
+  AuthSessionController? authSession,
+}) {
+  final session = authSession ?? AuthSessionController.forTesting();
+  return GoRouter(
+    initialLocation: initialLocation,
+    debugLogDiagnostics: true,
+    refreshListenable: session,
+    redirect: (context, state) {
+      final path = state.uri.path;
+      final protected = _protectedRoutes.contains(path);
+      if (protected && !session.hasAccess) {
+        return Uri(
+          path: RouteNames.login,
+          queryParameters: {'from': state.uri.toString()},
+        ).toString();
+      }
+
+      if (session.hasAccess &&
+          (path == RouteNames.login || path == RouteNames.register)) {
+        final destination = state.uri.queryParameters['from'];
+        final destinationUri = destination == null
+            ? null
+            : Uri.tryParse(destination);
+        if (destinationUri != null &&
+            _protectedRoutes.contains(destinationUri.path)) {
+          return destination;
+        }
+        return RouteNames.home;
+      }
+      if (path == RouteNames.splash && session.hasAccess) {
+        return RouteNames.home;
+      }
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: RouteNames.splash,
+        name: 'splash',
+        pageBuilder: (context, state) =>
+            _splashPage(context, state.pageKey, const SplashScreen()),
+      ),
+      GoRoute(
+        path: RouteNames.onboarding,
+        name: 'onboarding',
+        pageBuilder: (context, state) =>
+            _onboardingPage(context, state.pageKey, const OnboardingScreen()),
+      ),
+      GoRoute(
+        path: RouteNames.login,
+        name: 'login',
+        pageBuilder: (context, state) => _mainScreenPage(
+          context,
+          state.pageKey,
+          LoginScreen(authSession: session),
         ),
-        GoRoute(
-          path: RouteNames.timeline,
-          name: 'timeline',
-          pageBuilder: (context, state) =>
-              _mainScreenPage(context, state.pageKey, const TimelineScreen()),
+      ),
+      GoRoute(
+        path: RouteNames.register,
+        name: 'register',
+        pageBuilder: (context, state) => _mainScreenPage(
+          context,
+          state.pageKey,
+          RegisterScreen(authSession: session),
         ),
-        GoRoute(
-          path: RouteNames.calendar,
-          name: 'calendar',
-          pageBuilder: (context, state) =>
-              _mainScreenPage(context, state.pageKey, const CalendarScreen()),
+      ),
+      ShellRoute(
+        builder: (context, state, child) =>
+            PlannerAppShell(currentRoute: state.uri.path, child: child),
+        routes: [
+          GoRoute(
+            path: RouteNames.home,
+            name: 'home',
+            pageBuilder: (context, state) =>
+                _mainScreenPage(context, state.pageKey, const HomeScreen()),
+          ),
+          GoRoute(
+            path: RouteNames.timeline,
+            name: 'timeline',
+            pageBuilder: (context, state) =>
+                _mainScreenPage(context, state.pageKey, const TimelineScreen()),
+          ),
+          GoRoute(
+            path: RouteNames.calendar,
+            name: 'calendar',
+            pageBuilder: (context, state) =>
+                _mainScreenPage(context, state.pageKey, const CalendarScreen()),
+          ),
+          GoRoute(
+            path: RouteNames.stats,
+            name: 'stats',
+            pageBuilder: (context, state) =>
+                _mainScreenPage(context, state.pageKey, const StatsScreen()),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: RouteNames.planner,
+        name: 'planner',
+        pageBuilder: (context, state) =>
+            _mainScreenPage(context, state.pageKey, const PlannerScreen()),
+      ),
+      GoRoute(
+        path: RouteNames.settings,
+        name: 'settings',
+        pageBuilder: (context, state) => _mainScreenPage(
+          context,
+          state.pageKey,
+          SettingsScreen(authSession: session),
         ),
-        GoRoute(
-          path: RouteNames.stats,
-          name: 'stats',
-          pageBuilder: (context, state) =>
-              _mainScreenPage(context, state.pageKey, const StatsScreen()),
-        ),
-      ],
-    ),
-    GoRoute(
-      path: RouteNames.planner,
-      name: 'planner',
-      pageBuilder: (context, state) =>
-          _mainScreenPage(context, state.pageKey, const PlannerScreen()),
-    ),
-    GoRoute(
-      path: RouteNames.settings,
-      name: 'settings',
-      pageBuilder: (context, state) =>
-          _mainScreenPage(context, state.pageKey, const SettingsScreen()),
-    ),
-  ],
-  errorBuilder: (context, state) => _NotFoundScreen(path: state.uri.path),
-);
+      ),
+    ],
+    errorBuilder: (context, state) => _NotFoundScreen(path: state.uri.path),
+  );
+}
+
+const _protectedRoutes = {
+  RouteNames.home,
+  RouteNames.timeline,
+  RouteNames.calendar,
+  RouteNames.stats,
+  RouteNames.planner,
+  RouteNames.settings,
+};
 
 CustomTransitionPage<void> _splashPage(
   BuildContext context,

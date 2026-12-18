@@ -25,6 +25,8 @@ class _SplashScreenState extends State<SplashScreen>
   late final Animation<double> _taglineFade;
   late final Animation<Offset> _taglineSlide;
   late final Animation<double> _loaderRotation;
+  bool _animationsDisabled = false;
+  bool _animationsStarted = false;
 
   @override
   void initState() {
@@ -32,43 +34,67 @@ class _SplashScreenState extends State<SplashScreen>
 
     _logoController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1000),
+      duration: const Duration(milliseconds: 480),
     );
     _taglineController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: 360),
     );
     _loaderController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
     );
 
-    _logoScale = Tween<double>(begin: 0.5, end: 1.0).animate(
-      CurvedAnimation(parent: _logoController, curve: Curves.elasticOut),
+    _logoScale = Tween<double>(begin: 0.96, end: 1.0).animate(
+      CurvedAnimation(parent: _logoController, curve: Curves.easeOutCubic),
     );
-    _logoFade = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _logoController, curve: Curves.easeOut),
-    );
+    _logoFade = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _logoController, curve: Curves.easeOut));
     _taglineFade = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _taglineController, curve: Curves.easeOut),
     );
-    _taglineSlide = Tween<Offset>(
-      begin: const Offset(0, 0.3),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _taglineController, curve: Curves.easeOutCubic));
-    _loaderRotation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _loaderController, curve: Curves.linear),
-    );
+    _taglineSlide =
+        Tween<Offset>(begin: const Offset(0, 0.02), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _taglineController,
+            curve: Curves.easeOutCubic,
+          ),
+        );
+    _loaderRotation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _loaderController, curve: Curves.linear));
+  }
 
-    _startAnimations();
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    if (_animationsDisabled) {
+      _logoController
+        ..stop()
+        ..value = 1;
+      _taglineController
+        ..stop()
+        ..value = 1;
+      _loaderController
+        ..stop()
+        ..value = 1;
+    }
+    if (!_animationsStarted) {
+      _animationsStarted = true;
+      _startAnimations();
+    }
   }
 
   Future<void> _startAnimations() async {
-    _logoController.forward();
+    if (!_animationsDisabled) _logoController.forward();
     await Future.delayed(const Duration(milliseconds: 300));
-    _taglineController.forward();
+    if (mounted && !_animationsDisabled) _taglineController.forward();
     await Future.delayed(const Duration(milliseconds: 200));
-    _loaderController.repeat();
+    if (mounted && !_animationsDisabled) _loaderController.repeat();
 
     await Future.delayed(const Duration(milliseconds: 3000));
     if (mounted) {
@@ -100,10 +126,7 @@ class _SplashScreenState extends State<SplashScreen>
               builder: (context, child) {
                 return FadeTransition(
                   opacity: _logoFade,
-                  child: ScaleTransition(
-                    scale: _logoScale,
-                    child: child,
-                  ),
+                  child: ScaleTransition(scale: _logoScale, child: child),
                 );
               },
               child: Container(
@@ -139,14 +162,15 @@ class _SplashScreenState extends State<SplashScreen>
             const SizedBox(height: 24),
 
             AnimatedBuilder(
-              animation: Listenable.merge([_logoFade, _taglineFade, _taglineSlide]),
+              animation: Listenable.merge([
+                _logoFade,
+                _taglineFade,
+                _taglineSlide,
+              ]),
               builder: (context, child) {
                 return FadeTransition(
                   opacity: _taglineFade,
-                  child: SlideTransition(
-                    position: _taglineSlide,
-                    child: child,
-                  ),
+                  child: SlideTransition(position: _taglineSlide, child: child),
                 );
               },
               child: Column(
@@ -192,10 +216,7 @@ class _SplashScreenState extends State<SplashScreen>
                       height: 40,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(
-                          color: theme.dividerColor,
-                          width: 3,
-                        ),
+                        border: Border.all(color: theme.dividerColor, width: 3),
                       ),
                     ),
                     CustomPaint(
