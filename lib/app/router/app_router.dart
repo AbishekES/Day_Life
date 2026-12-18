@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import '../constants/route_names.dart';
 import '../../presentation/screens/splash/splash_screen.dart';
 import '../../presentation/screens/onboarding/onboarding_screen.dart';
+import '../../presentation/screens/auth/login_screen.dart';
+import '../../presentation/screens/auth/register_screen.dart';
 
 /// App router configuration
 GoRouter createAppRouter({required String initialLocation}) => GoRouter(
@@ -17,46 +19,78 @@ GoRouter createAppRouter({required String initialLocation}) => GoRouter(
     GoRoute(
       path: RouteNames.splash,
       name: 'splash',
-      builder: (context, state) => const SplashScreen(),
+      pageBuilder: (context, state) => _splashTransitionPage(
+        context: context,
+        pageKey: state.pageKey,
+        child: const SplashScreen(),
+      ),
     ),
 
     // Onboarding
     GoRoute(
       path: RouteNames.onboarding,
       name: 'onboarding',
-      builder: (context, state) => const OnboardingScreen(),
+      pageBuilder: (context, state) => _slideUpTransitionPage(
+        context: context,
+        pageKey: state.pageKey,
+        child: const OnboardingScreen(),
+      ),
     ),
 
     // Placeholder routes for future screens
     GoRoute(
       path: RouteNames.login,
       name: 'login',
-      builder: (context, state) => _PlaceholderScreen(title: 'Login Screen'),
+      pageBuilder: (context, state) => _fadeSlideTransitionPage(
+        context: context,
+        pageKey: state.pageKey,
+        child: const LoginScreen(),
+      ),
     ),
     GoRoute(
       path: RouteNames.register,
       name: 'register',
-      builder: (context, state) => _PlaceholderScreen(title: 'Register Screen'),
+      pageBuilder: (context, state) => _fadeSlideTransitionPage(
+        context: context,
+        pageKey: state.pageKey,
+        child: const RegisterScreen(),
+      ),
     ),
     GoRoute(
       path: RouteNames.home,
       name: 'home',
-      builder: (context, state) => _PlaceholderScreen(title: 'Home Dashboard'),
+      pageBuilder: (context, state) => _fadeSlideTransitionPage(
+        context: context,
+        pageKey: state.pageKey,
+        child: const _PlaceholderScreen(title: 'Home Dashboard'),
+      ),
     ),
     GoRoute(
       path: RouteNames.timeline,
       name: 'timeline',
-      builder: (context, state) => _PlaceholderScreen(title: 'Daily Schedule'),
+      pageBuilder: (context, state) => _fadeSlideTransitionPage(
+        context: context,
+        pageKey: state.pageKey,
+        child: const _PlaceholderScreen(title: 'Daily Schedule'),
+      ),
     ),
     GoRoute(
       path: RouteNames.calendar,
       name: 'calendar',
-      builder: (context, state) => _PlaceholderScreen(title: 'Calendar'),
+      pageBuilder: (context, state) => _fadeSlideTransitionPage(
+        context: context,
+        pageKey: state.pageKey,
+        child: const _PlaceholderScreen(title: 'Calendar'),
+      ),
     ),
     GoRoute(
       path: RouteNames.stats,
       name: 'stats',
-      builder: (context, state) => _PlaceholderScreen(title: 'Statistics'),
+      pageBuilder: (context, state) => _fadeSlideTransitionPage(
+        context: context,
+        pageKey: state.pageKey,
+        child: const _PlaceholderScreen(title: 'Statistics'),
+      ),
     ),
   ],
   errorBuilder: (context, state) => _PlaceholderScreen(
@@ -65,12 +99,104 @@ GoRouter createAppRouter({required String initialLocation}) => GoRouter(
   ),
 );
 
+CustomTransitionPage<void> _splashTransitionPage({
+  required BuildContext context,
+  required LocalKey pageKey,
+  required Widget child,
+}) {
+  final disableAnimations = MediaQuery.disableAnimationsOf(context);
+  final duration = disableAnimations
+      ? Duration.zero
+      : const Duration(milliseconds: 360);
+
+  return CustomTransitionPage<void>(
+    key: pageKey,
+    child: child,
+    transitionDuration: duration,
+    reverseTransitionDuration: duration,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      if (disableAnimations) return child;
+
+      final slideAnimation =
+          Tween<Offset>(
+            begin: Offset.zero,
+            end: const Offset(-1.0, 0.0),
+          ).animate(
+            CurvedAnimation(
+              parent: secondaryAnimation,
+              curve: Curves.easeInOutCubic,
+            ),
+          );
+      return SlideTransition(position: slideAnimation, child: child);
+    },
+  );
+}
+
+CustomTransitionPage<void> _slideUpTransitionPage({
+  required BuildContext context,
+  required LocalKey pageKey,
+  required Widget child,
+}) {
+  final disableAnimations = MediaQuery.disableAnimationsOf(context);
+  final duration = disableAnimations
+      ? Duration.zero
+      : const Duration(milliseconds: 360);
+
+  return CustomTransitionPage<void>(
+    key: pageKey,
+    child: child,
+    transitionDuration: duration,
+    reverseTransitionDuration: duration,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      if (disableAnimations) return child;
+
+      final slideAnimation = Tween<Offset>(
+        begin: const Offset(0.0, 1.0),
+        end: Offset.zero,
+      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
+      return SlideTransition(position: slideAnimation, child: child);
+    },
+  );
+}
+
+CustomTransitionPage<void> _fadeSlideTransitionPage({
+  required BuildContext context,
+  required LocalKey pageKey,
+  required Widget child,
+}) {
+  final disableAnimations = MediaQuery.disableAnimationsOf(context);
+  final duration = disableAnimations
+      ? Duration.zero
+      : const Duration(milliseconds: 300);
+
+  return CustomTransitionPage<void>(
+    key: pageKey,
+    child: child,
+    transitionDuration: duration,
+    reverseTransitionDuration: duration,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      if (disableAnimations) return child;
+
+      final curvedAnimation = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
+      final slideAnimation = Tween<Offset>(
+        begin: const Offset(0, 0.04),
+        end: Offset.zero,
+      ).animate(curvedAnimation);
+
+      return FadeTransition(
+        opacity: curvedAnimation,
+        child: SlideTransition(position: slideAnimation, child: child),
+      );
+    },
+  );
+}
+
 /// Simple placeholder screen for unimplemented routes
 class _PlaceholderScreen extends StatelessWidget {
-  const _PlaceholderScreen({
-    required this.title,
-    this.subtitle,
-  });
+  const _PlaceholderScreen({required this.title, this.subtitle});
 
   final String title;
   final String? subtitle;

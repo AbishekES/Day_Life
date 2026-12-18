@@ -95,41 +95,48 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
-        child: Column(
-          children: [
-            // Top spacer for status bar
-            const SizedBox(height: 8),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isCompact =
+                constraints.maxHeight < 650 ||
+                constraints.maxWidth > constraints.maxHeight;
+            final indicatorSpacing = isCompact ? 8.0 : 16.0;
+            final bottomSpacing = isCompact ? 8.0 : 16.0;
 
-            // Page View
-            Expanded(
-              child: OnboardingPageView(
-                slides: _slides,
-                onPageChanged: (page) => setState(() => _currentPage = page),
-                currentPage: _currentPage,
-                pageController: _pageController,
-              ),
-            ),
+            return Column(
+              children: [
+                SizedBox(height: isCompact ? 4 : 8),
 
-            // Page Indicator
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: OnboardingPageIndicator(
-                currentPage: _currentPage,
-                totalPages: _slides.length,
-              ),
-            ),
+                // Scrollable slide content
+                Expanded(
+                  child: OnboardingPageView(
+                    slides: _slides,
+                    onPageChanged: (page) =>
+                        setState(() => _currentPage = page),
+                    currentPage: _currentPage,
+                    pageController: _pageController,
+                  ),
+                ),
 
-            // Action Buttons
-            OnboardingActions(
-              currentPage: _currentPage,
-              totalPages: _slides.length,
-              onSkip: _onSkip,
-              onNext: _onNext,
-              onGetStarted: _onGetStarted,
-            ),
-
-            const SizedBox(height: 16),
-          ],
+                // Bottom controls remain outside the scroll view
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: indicatorSpacing),
+                  child: OnboardingPageIndicator(
+                    currentPage: _currentPage,
+                    totalPages: _slides.length,
+                  ),
+                ),
+                OnboardingActions(
+                  currentPage: _currentPage,
+                  totalPages: _slides.length,
+                  onSkip: _onSkip,
+                  onNext: _onNext,
+                  onGetStarted: _onGetStarted,
+                ),
+                SizedBox(height: bottomSpacing),
+              ],
+            );
+          },
         ),
       ),
     );

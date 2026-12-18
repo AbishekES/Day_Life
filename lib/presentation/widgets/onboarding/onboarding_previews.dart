@@ -10,114 +10,228 @@ Widget buildHomePreview(BuildContext context) {
   final theme = Theme.of(context);
   final ext = theme.extension<DayLifeThemeExtension>()!;
 
-  return Column(
-    children: [
-      Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: theme.dividerColor),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: ext.primaryCyan.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
+  final cards = <Widget>[
+    Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.dividerColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: ext.primaryCyan.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.wb_sunny_outlined,
+                  color: ext.primaryCyan,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Good Morning!',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                  child: Icon(Icons.wb_sunny_outlined, color: ext.primaryCyan, size: 24),
-                ),
-                const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Good Morning!', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                    Text('Monday, December 17', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                _buildStatChip(context, '6 of 8', 'Tasks Done', ext.softGreen, Icons.check_circle_outline),
-                const SizedBox(width: 12),
-                _buildStatChip(context, '2h 30m', 'Focus Time', ext.primaryCyan, Icons.timer_outlined),
-                const SizedBox(width: 12),
-                _buildStatChip(context, '85%', 'Routines', ext.softPurple, Icons.repeat_outlined),
-              ],
-            ),
-          ],
-        ),
+                  Text(
+                    'Monday, December 17',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              _buildStatChip(
+                context,
+                '6 of 8',
+                'Tasks Done',
+                ext.softGreen,
+                Icons.check_circle_outline,
+              ),
+              const SizedBox(width: 12),
+              _buildStatChip(
+                context,
+                '2h 30m',
+                'Focus Time',
+                ext.primaryCyan,
+                Icons.timer_outlined,
+              ),
+              const SizedBox(width: 12),
+              _buildStatChip(
+                context,
+                '85%',
+                'Routines',
+                ext.softPurple,
+                Icons.repeat_outlined,
+              ),
+            ],
+          ),
+        ],
       ),
-      const SizedBox(height: 16),
-      Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: theme.dividerColor),
-        ),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Text('Morning Routine', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                const Spacer(),
-                Text('75%', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: ext.warmAmber)),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                SizedBox(width: 80, height: 80, child: CircularProgressIndicator(value: 0.75, strokeWidth: 6, backgroundColor: theme.dividerColor, valueColor: AlwaysStoppedAnimation<Color>(ext.warmAmber))),
-                Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text('3/4', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                  Text('complete', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                ]),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              _buildRoutineStep(true, ext.softGreen), const SizedBox(width: 8),
-              _buildRoutineStep(true, ext.primaryCyan), const SizedBox(width: 8),
-              _buildRoutineStep(true, ext.softPurple), const SizedBox(width: 8),
+    ),
+    Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.dividerColor),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Text(
+                'Morning Routine',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '75%',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: ext.warmAmber,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox(
+                width: 80,
+                height: 80,
+                child: CircularProgressIndicator(
+                  value: 0.75,
+                  strokeWidth: 6,
+                  backgroundColor: theme.dividerColor,
+                  valueColor: AlwaysStoppedAnimation<Color>(ext.warmAmber),
+                ),
+              ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '3/4',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    'complete',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildRoutineStep(true, ext.softGreen),
+              const SizedBox(width: 8),
+              _buildRoutineStep(true, ext.primaryCyan),
+              const SizedBox(width: 8),
+              _buildRoutineStep(true, ext.softPurple),
+              const SizedBox(width: 8),
               _buildRoutineStep(false, theme.dividerColor),
-            ]),
-          ],
-        ),
+            ],
+          ),
+        ],
       ),
-      const SizedBox(height: 16),
-      Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: theme.dividerColor),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Up Next', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 12),
-            _buildUpNextItem(context, '09:00 AM', 'Team Standup', ext.primaryCyan, TaskStatus.inProgress),
-            const SizedBox(height: 10),
-            _buildUpNextItem(context, '10:30 AM', 'Design Review', ext.warmAmber, TaskStatus.upcoming),
-            const SizedBox(height: 10),
-            _buildUpNextItem(context, '12:00 PM', 'Lunch Break', ext.softGreen, TaskStatus.upcoming),
-          ],
-        ),
+    ),
+    Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.dividerColor),
       ),
-    ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Up Next',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 12),
+          _buildUpNextItem(
+            context,
+            '09:00 AM',
+            'Team Standup',
+            ext.primaryCyan,
+            TaskStatus.inProgress,
+          ),
+          const SizedBox(height: 10),
+          _buildUpNextItem(
+            context,
+            '10:30 AM',
+            'Design Review',
+            ext.warmAmber,
+            TaskStatus.upcoming,
+          ),
+          const SizedBox(height: 10),
+          _buildUpNextItem(
+            context,
+            '12:00 PM',
+            'Lunch Break',
+            ext.softGreen,
+            TaskStatus.upcoming,
+          ),
+        ],
+      ),
+    ),
+  ];
+
+  return LayoutBuilder(
+    builder: (context, constraints) {
+      if (constraints.maxWidth >= 600) {
+        final cardWidth = (constraints.maxWidth - 12) / 2;
+        return Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: cards
+              .map((card) => SizedBox(width: cardWidth, child: card))
+              .toList(),
+        );
+      }
+
+      return Column(
+        children: [
+          for (var index = 0; index < cards.length; index++) ...[
+            cards[index],
+            if (index != cards.length - 1) const SizedBox(height: 12),
+          ],
+        ],
+      );
+    },
   );
 }
 
@@ -175,9 +289,7 @@ Widget _buildRoutineStep(bool completed, Color color) {
       color: completed ? color.withValues(alpha: 0.2) : Colors.transparent,
       border: Border.all(color: color, width: 1.5),
     ),
-    child: completed
-        ? Icon(Icons.check, size: 14, color: color)
-        : null,
+    child: completed ? Icon(Icons.check, size: 14, color: color) : null,
   );
 }
 
@@ -366,10 +478,7 @@ Widget _buildTimelineRow(
       Container(
         width: 10,
         height: 10,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: color,
-        ),
+        decoration: BoxDecoration(shape: BoxShape.circle, color: color),
       ),
       const SizedBox(width: 12),
       Expanded(
@@ -439,12 +548,7 @@ Widget _buildNowIndicator(BuildContext context, String time, Color color) {
           ],
         ),
       ),
-      Expanded(
-        child: Container(
-          height: 2,
-          color: color,
-        ),
-      ),
+      Expanded(child: Container(height: 2, color: color)),
     ],
   );
 }
@@ -466,130 +570,146 @@ Widget buildCalendarPreview(BuildContext context) {
     ext.neutralGray,
   ];
 
-  return Column(
-    children: [
-      Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: theme.dividerColor),
-        ),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'December 2026',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+  final cards = <Widget>[
+    Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.dividerColor),
+      ),
+      child: Column(
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            runSpacing: 8,
+            children: [
+              Text(
+                'December 2026',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Row(
+                children: [
+                  _buildViewChip(context, 'Day', false, ext.softPurple),
+                  const SizedBox(width: 6),
+                  _buildViewChip(context, 'Week', true, ext.softPurple),
+                  const SizedBox(width: 6),
+                  _buildViewChip(context, 'Month', false, ext.softPurple),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: List.generate(days.length, (index) {
+              final isSelected = index == 2;
+              return Expanded(
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? ext.softPurple.withValues(alpha: 0.2)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                    border: isSelected
+                        ? Border.all(color: ext.softPurple)
+                        : null,
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        days[index],
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        dates[index],
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: isSelected
+                              ? ext.softPurple
+                              : theme.colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Container(
+                        width: 5,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: dotColors[index],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Row(
-                  children: [
-                    _buildViewChip(context, 'Day', false, ext.softPurple),
-                    const SizedBox(width: 6),
-                    _buildViewChip(context, 'Week', true, ext.softPurple),
-                    const SizedBox(width: 6),
-                    _buildViewChip(context, 'Month', false, ext.softPurple),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: List.generate(days.length, (index) {
-                final isSelected = index == 2;
-                return Expanded(
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? ext.softPurple.withValues(alpha: 0.2)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(10),
-                      border: isSelected
-                          ? Border.all(color: ext.softPurple)
-                          : null,
-                    ),
-                    child: Column(
-                      children: [
-                        Text(
-                          days[index],
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          dates[index],
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: isSelected
-                                ? ext.softPurple
-                                : theme.colorScheme.onSurface,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Container(
-                          width: 5,
-                          height: 5,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: dotColors[index],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ],
-        ),
+              );
+            }),
+          ),
+        ],
       ),
-      const SizedBox(height: 12),
-      Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: theme.dividerColor),
-        ),
-        child: Column(
-          children: [
-            _buildCalendarReminderRow(
-              context,
-              Icons.repeat_rounded,
-              'Morning Routine',
-              'Every day · 07:00 AM',
-              ext.softPurple,
-            ),
-            const SizedBox(height: 10),
-            _buildCalendarReminderRow(
-              context,
-              Icons.alarm_rounded,
-              'Smart Wake Alarm',
-              'Mon–Fri · 06:30 AM',
-              ext.warmAmber,
-            ),
-            const SizedBox(height: 10),
-            _buildCalendarReminderRow(
-              context,
-              Icons.notifications_active_outlined,
-              'Hydration Reminder',
-              'Every 2 hours',
-              ext.primaryCyan,
-            ),
-          ],
-        ),
+    ),
+    Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.dividerColor),
       ),
-    ],
+      child: Column(
+        children: [
+          _buildCalendarReminderRow(
+            context,
+            Icons.repeat_rounded,
+            'Morning Routine',
+            'Every day · 07:00 AM',
+            ext.softPurple,
+          ),
+          const SizedBox(height: 10),
+          _buildCalendarReminderRow(
+            context,
+            Icons.alarm_rounded,
+            'Smart Wake Alarm',
+            'Mon–Fri · 06:30 AM',
+            ext.warmAmber,
+          ),
+          const SizedBox(height: 10),
+          _buildCalendarReminderRow(
+            context,
+            Icons.notifications_active_outlined,
+            'Hydration Reminder',
+            'Every 2 hours',
+            ext.primaryCyan,
+          ),
+        ],
+      ),
+    ),
+  ];
+
+  return LayoutBuilder(
+    builder: (context, constraints) {
+      if (constraints.maxWidth >= 600) {
+        final cardWidth = (constraints.maxWidth - 12) / 2;
+        return Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: cards
+              .map((card) => SizedBox(width: cardWidth, child: card))
+              .toList(),
+        );
+      }
+
+      return Column(children: [cards[0], const SizedBox(height: 12), cards[1]]);
+    },
   );
 }
 
@@ -606,9 +726,7 @@ Widget _buildViewChip(
     decoration: BoxDecoration(
       color: isSelected ? color.withValues(alpha: 0.2) : Colors.transparent,
       borderRadius: BorderRadius.circular(8),
-      border: Border.all(
-        color: isSelected ? color : theme.dividerColor,
-      ),
+      border: Border.all(color: isSelected ? color : theme.dividerColor),
     ),
     child: Text(
       label,
