@@ -11,6 +11,7 @@ import 'app/router/app_router.dart';
 import 'app/constants/route_names.dart';
 import 'core/services/onboarding_service.dart';
 import 'core/auth/auth_session_controller.dart';
+import 'core/services/current_owner_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,6 +22,9 @@ void main() async {
 
   runApp(
     ProviderScope(
+      overrides: [
+        authSessionControllerProvider.overrideWith((ref) => authSession),
+      ],
       child: DayLifeApp(
         authSession: authSession,
         initialLocation: onboardingCompleted

@@ -61,6 +61,15 @@ class AuthSessionController extends ChangeNotifier {
       defaultTargetPlatform == TargetPlatform.iOS ||
       defaultTargetPlatform == TargetPlatform.android;
 
+  /// Returns the current owner ID for data partitioning.
+  /// - '__guest__' for guest sessions
+  /// - Firebase UID for authenticated users
+  String get currentOwnerId {
+    if (_guestSession) return '__guest__';
+    if (_testMode) return _testAuthenticated ? '__test_user__' : '__guest__';
+    return _auth?.currentUser?.uid ?? '__guest__';
+  }
+
   Future<void> initialize() async {
     if (_initialized) return;
 

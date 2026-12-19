@@ -1,0 +1,9 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # Generate companions for easier inserts/updates
+          data_class_to_companions: true
+          # Generate copyWith for entities
+          generate_values_in_copy_with: true
