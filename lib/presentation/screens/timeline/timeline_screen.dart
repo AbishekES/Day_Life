@@ -31,6 +31,37 @@ class TimelineScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
+        const PlannerEntrance(
+          delay: 40,
+          child: PlannerCard(
+            padding: 12,
+            child: Row(
+              children: [
+                Icon(
+                  Icons.event_available_outlined,
+                  size: 18,
+                  color: PlannerColors.purple,
+                ),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'All day',
+                    style: TextStyle(
+                      color: PlannerColors.ink,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Text(
+                  'No items',
+                  style: TextStyle(color: PlannerColors.muted, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
         const PlannerEntrance(delay: 50, child: PlannerWeekStrip()),
         const SizedBox(height: 22),
         const PlannerEntrance(
@@ -96,6 +127,34 @@ class TimelineScreen extends StatelessWidget {
                 icon: Icons.menu_book_outlined,
               ),
             ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        const PlannerEntrance(
+          delay: 175,
+          child: PlannerSectionHeader(title: 'Unscheduled'),
+        ),
+        const SizedBox(height: 10),
+        const PlannerEntrance(
+          delay: 180,
+          child: PlannerCard(
+            padding: 14,
+            child: Row(
+              children: [
+                Icon(
+                  Icons.schedule_outlined,
+                  size: 18,
+                  color: PlannerColors.muted,
+                ),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'No flexible tasks for today',
+                    style: TextStyle(color: PlannerColors.muted, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 8),

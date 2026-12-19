@@ -7,11 +7,39 @@ import '../../widgets/planner/planner_ui.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  static String _greeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  static String _dateLabel() {
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    final now = DateTime.now();
+    return '${months[now.month - 1]} ${now.day}';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const PlannerEntrance(child: _OfflineStatus()),
+        const SizedBox(height: 12),
         PlannerEntrance(
           child: PlannerCard(
             padding: 22,
@@ -23,9 +51,12 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const PlannerEyebrow('Today · December 19'),
+                PlannerEyebrow('TODAY · ${_dateLabel().toUpperCase()}'),
                 const SizedBox(height: 10),
-                Text('Your day,\nby design.', style: plannerDisplayStyle(36)),
+                Text(
+                  '${_greeting()},\nmake today count.',
+                  style: plannerDisplayStyle(36),
+                ),
                 const SizedBox(height: 8),
                 const Text(
                   'Make time for what matters.',
@@ -192,6 +223,45 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _OfflineStatus extends StatelessWidget {
+  const _OfflineStatus();
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Offline status: local planning remains available',
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(
+          color: PlannerColors.green.withValues(alpha: .08),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: PlannerColors.green.withValues(alpha: .22)),
+        ),
+        child: const Row(
+          children: [
+            Icon(
+              Icons.cloud_off_outlined,
+              size: 16,
+              color: PlannerColors.green,
+            ),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Local planning stays available offline',
+                style: TextStyle(
+                  color: PlannerColors.muted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

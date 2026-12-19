@@ -98,9 +98,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).height < 650;
     final authEnabled = widget.authSession.isFirebaseConfigured;
+
     return AuthEntryLayout(
       title: 'Create your account.',
-      subtitle: 'A little more structure for the days ahead.',
+      subtitle: 'A clean foundation for the routines and days ahead.',
+      sideTagline: 'Private by default with local-first scheduling.',
       authSession: widget.authSession,
       errorMessage: _errorMessage,
       onContinueAsGuest: _continueAsGuest,
@@ -108,135 +110,213 @@ class _RegisterScreenState extends State<RegisterScreen> {
         compact: compact,
         child: Form(
           key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const PlannerEyebrow('GET STARTED'),
-              SizedBox(height: compact ? 14 : 18),
-              AuthTextField(
-                label: 'Full name',
-                hint: 'Your name',
-                icon: Icons.person_outline_rounded,
-                controller: _nameController,
-                validator: _validateName,
-              ),
-              SizedBox(height: compact ? 9 : 12),
-              AuthTextField(
-                label: 'Email address',
-                hint: 'you@example.com',
-                icon: Icons.email_outlined,
-                controller: _emailController,
-                validator: _validateEmail,
-                keyboardType: TextInputType.emailAddress,
-              ),
-              SizedBox(height: compact ? 9 : 12),
-              AuthTextField(
-                label: 'Password',
-                hint: 'At least 6 characters',
-                icon: Icons.lock_outline_rounded,
-                controller: _passwordController,
-                validator: _validatePassword,
-                obscureText: true,
-                textInputAction: TextInputAction.done,
-              ),
-              SizedBox(height: compact ? 12 : 16),
-              AuthPrimaryButton(
-                label: 'Create account',
-                isBusy: _isBusy,
-                onPressed: !authEnabled || _isBusy ? null : _createAccount,
-              ),
-              const SizedBox(height: 16),
-              const _AuthDivider(),
-              const SizedBox(height: 14),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final buttonWidth = (constraints.maxWidth - 10) / 2;
-                  return Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      SizedBox(
-                        width: buttonWidth,
-                        child: AuthProviderButton(
-                          label: 'Google',
-                          icon: Icons.g_mobiledata_rounded,
-                          isBusy: _isBusy,
-                          onPressed: !authEnabled || _isBusy
-                              ? null
-                              : () => _runAuthAction(
-                                  widget.authSession.signInWithGoogle,
-                                ),
+          child: AutofillGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final chip = Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AuthPalette.surfaceElevated,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: AuthPalette.border),
+                      ),
+                      child: const Text(
+                        'New account',
+                        style: TextStyle(
+                          color: AuthPalette.muted,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      SizedBox(
-                        width: buttonWidth,
-                        child: AuthProviderButton(
-                          label: 'Apple',
-                          icon: Icons.apple,
-                          isBusy: _isBusy,
-                          onPressed:
-                              !authEnabled ||
-                                  _isBusy ||
-                                  !widget.authSession.appleSignInAvailable
-                              ? null
-                              : () => _runAuthAction(
-                                  widget.authSession.signInWithApple,
-                                ),
+                    );
+                    if (constraints.maxWidth < 260) {
+                      return Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        runSpacing: 8,
+                        children: [const PlannerEyebrow('GET STARTED'), chip],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        const Expanded(child: PlannerEyebrow('GET STARTED')),
+                        chip,
+                      ],
+                    );
+                  },
+                ),
+                SizedBox(height: compact ? 14 : 20),
+                AuthTextField(
+                  label: 'Full name',
+                  hint: 'Your name',
+                  icon: Icons.person_outline_rounded,
+                  controller: _nameController,
+                  validator: _validateName,
+                  autofillHints: const [AutofillHints.name],
+                ),
+                SizedBox(height: compact ? 9 : 13),
+                AuthTextField(
+                  label: 'Email address',
+                  hint: 'you@example.com',
+                  icon: Icons.email_outlined,
+                  controller: _emailController,
+                  validator: _validateEmail,
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                ),
+                SizedBox(height: compact ? 9 : 13),
+                AuthTextField(
+                  label: 'Password',
+                  hint: 'At least 6 characters',
+                  icon: Icons.lock_outline_rounded,
+                  controller: _passwordController,
+                  validator: _validatePassword,
+                  obscureText: true,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.newPassword],
+                ),
+                const SizedBox(height: 8),
+                const Row(
+                  children: [
+                    Icon(
+                      Icons.shield_outlined,
+                      size: 13,
+                      color: AuthPalette.subtle,
+                    ),
+                    SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Passwords are hidden by default and secured via Firebase Auth.',
+                        style: TextStyle(
+                          color: AuthPalette.subtle,
+                          fontSize: 11,
                         ),
                       ),
-                    ],
-                  );
-                },
-              ),
-              if (_infoMessage != null) ...[
-                const SizedBox(height: 12),
-                AuthMessage(message: _infoMessage!),
-              ],
-              const SizedBox(height: 6),
-              Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  const Text(
-                    'Already have an account?',
-                    style: TextStyle(color: PlannerColors.muted, fontSize: 14),
-                  ),
-                  TextButton(
-                    onPressed: () => context.go(RouteNames.login),
-                    child: const Text('Sign in'),
-                  ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: compact ? 14 : 18),
+                AuthPrimaryButton(
+                  label: 'Create account',
+                  isBusy: _isBusy,
+                  onPressed: !authEnabled || _isBusy ? null : _createAccount,
+                ),
+                const SizedBox(height: 18),
+                const AuthDivider(),
+                const SizedBox(height: 14),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    if (constraints.maxWidth < 320) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AuthProviderButton(
+                            label: 'Google',
+                            icon: Icons.g_mobiledata_rounded,
+                            isBusy: _isBusy,
+                            onPressed: !authEnabled || _isBusy
+                                ? null
+                                : () => _runAuthAction(
+                                    widget.authSession.signInWithGoogle,
+                                  ),
+                          ),
+                          const SizedBox(height: 10),
+                          AuthProviderButton(
+                            label: 'Apple',
+                            icon: Icons.apple,
+                            isBusy: _isBusy,
+                            onPressed:
+                                !authEnabled ||
+                                    _isBusy ||
+                                    !widget.authSession.appleSignInAvailable
+                                ? null
+                                : () => _runAuthAction(
+                                    widget.authSession.signInWithApple,
+                                  ),
+                          ),
+                        ],
+                      );
+                    }
+                    final buttonWidth = (constraints.maxWidth - 10) / 2;
+                    return Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        SizedBox(
+                          width: buttonWidth,
+                          child: AuthProviderButton(
+                            label: 'Google',
+                            icon: Icons.g_mobiledata_rounded,
+                            isBusy: _isBusy,
+                            onPressed: !authEnabled || _isBusy
+                                ? null
+                                : () => _runAuthAction(
+                                    widget.authSession.signInWithGoogle,
+                                  ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: buttonWidth,
+                          child: AuthProviderButton(
+                            label: 'Apple',
+                            icon: Icons.apple,
+                            isBusy: _isBusy,
+                            onPressed:
+                                !authEnabled ||
+                                    _isBusy ||
+                                    !widget.authSession.appleSignInAvailable
+                                ? null
+                                : () => _runAuthAction(
+                                    widget.authSession.signInWithApple,
+                                  ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                if (_infoMessage != null) ...[
+                  const SizedBox(height: 12),
+                  AuthMessage(message: _infoMessage!),
                 ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AuthDivider extends StatelessWidget {
-  const _AuthDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Row(
-      children: [
-        Expanded(child: Divider(color: PlannerColors.line)),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12),
-          child: Text(
-            'OR CONTINUE WITH',
-            style: TextStyle(
-              color: PlannerColors.muted,
-              fontSize: 10,
-              letterSpacing: 1,
-              fontWeight: FontWeight.w700,
+                const SizedBox(height: 12),
+                Container(height: 1, color: AuthPalette.border),
+                const SizedBox(height: 8),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    const Text(
+                      'Already have an account?',
+                      style: TextStyle(
+                        color: AuthPalette.muted,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => context.go(RouteNames.login),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AuthPalette.accent,
+                        textStyle: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      child: const Text('Sign in'),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
-        Expanded(child: Divider(color: PlannerColors.line)),
-      ],
+      ),
     );
   }
 }

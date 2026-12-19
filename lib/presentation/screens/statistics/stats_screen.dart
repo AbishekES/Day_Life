@@ -55,6 +55,8 @@ class StatsScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
+        const PlannerEntrance(delay: 55, child: _StatsPeriodTabs()),
+        const SizedBox(height: 16),
         LayoutBuilder(
           builder: (context, constraints) {
             final width = (constraints.maxWidth - 10) / 2;
@@ -257,6 +259,60 @@ class StatsScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _StatsPeriodTabs extends StatelessWidget {
+  const _StatsPeriodTabs();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: PlannerColors.panel,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: PlannerColors.line),
+      ),
+      child: const Row(
+        children: [
+          Expanded(child: _StatsPeriodTab(label: 'Day')),
+          Expanded(child: _StatsPeriodTab(label: 'Week', selected: true)),
+          Expanded(child: _StatsPeriodTab(label: 'Month')),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatsPeriodTab extends StatelessWidget {
+  const _StatsPeriodTab({required this.label, this.selected = false});
+
+  final String label;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      selected: selected,
+      label: '$label statistics',
+      child: Container(
+        height: 38,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? PlannerColors.blue : Colors.transparent,
+          borderRadius: BorderRadius.circular(9),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? PlannerColors.shadowInk : PlannerColors.muted,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
     );
   }
 }

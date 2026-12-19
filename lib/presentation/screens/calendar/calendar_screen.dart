@@ -22,6 +22,8 @@ class CalendarScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
+        const PlannerEntrance(delay: 35, child: _CalendarViewTabs()),
+        const SizedBox(height: 12),
         PlannerEntrance(
           delay: 50,
           child: PlannerCard(
@@ -117,6 +119,37 @@ class CalendarScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
+        const PlannerEntrance(
+          delay: 90,
+          child: PlannerCard(
+            padding: 12,
+            child: Row(
+              children: [
+                Icon(
+                  Icons.event_available_outlined,
+                  size: 18,
+                  color: PlannerColors.purple,
+                ),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'All-day',
+                    style: TextStyle(
+                      color: PlannerColors.ink,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Text(
+                  'No items',
+                  style: TextStyle(color: PlannerColors.muted, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
         const PlannerEntrance(delay: 100, child: PlannerWeekStrip()),
         const SizedBox(height: 22),
         const PlannerEntrance(
@@ -162,6 +195,60 @@ class CalendarScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _CalendarViewTabs extends StatelessWidget {
+  const _CalendarViewTabs();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: PlannerColors.panel,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: PlannerColors.line),
+      ),
+      child: const Row(
+        children: [
+          Expanded(child: _CalendarTab(label: 'Day')),
+          Expanded(child: _CalendarTab(label: 'Week')),
+          Expanded(child: _CalendarTab(label: 'Month', selected: true)),
+        ],
+      ),
+    );
+  }
+}
+
+class _CalendarTab extends StatelessWidget {
+  const _CalendarTab({required this.label, this.selected = false});
+
+  final String label;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      selected: selected,
+      label: '$label calendar view',
+      child: Container(
+        height: 38,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? PlannerColors.blue : Colors.transparent,
+          borderRadius: BorderRadius.circular(9),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? PlannerColors.shadowInk : PlannerColors.muted,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
     );
   }
 }

@@ -207,6 +207,92 @@ class SettingsScreen extends StatelessWidget {
                     title: 'Default reminder',
                     value: '10 minutes',
                   ),
+                  Divider(color: PlannerColors.line, height: 1),
+                  _SettingRow(
+                    icon: Icons.volume_up_outlined,
+                    title: 'Reminder sound',
+                    value: 'DayLife',
+                  ),
+                  Divider(color: PlannerColors.line, height: 1),
+                  _SettingRow(
+                    icon: Icons.vibration_rounded,
+                    title: 'Vibration',
+                    value: 'On',
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 22),
+          const PlannerEntrance(
+            delay: 175,
+            child: PlannerSectionHeader(title: 'Permissions'),
+          ),
+          const SizedBox(height: 10),
+          const PlannerEntrance(
+            delay: 200,
+            child: PlannerCard(
+              padding: 14,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.notifications_active_outlined,
+                    size: 20,
+                    color: PlannerColors.amber,
+                  ),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Alarm & notification setup',
+                          style: TextStyle(
+                            color: PlannerColors.ink,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Status and system settings will appear here when the local alarm engine is connected.',
+                          style: TextStyle(
+                            color: PlannerColors.muted,
+                            fontSize: 12,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 22),
+          const PlannerEntrance(
+            delay: 210,
+            child: PlannerSectionHeader(title: 'Local data'),
+          ),
+          const SizedBox(height: 10),
+          const PlannerEntrance(
+            delay: 225,
+            child: PlannerCard(
+              padding: 6,
+              child: Column(
+                children: [
+                  _SettingRow(
+                    icon: Icons.backup_outlined,
+                    title: 'Backup & restore',
+                    value: 'Available later',
+                  ),
+                  Divider(color: PlannerColors.line, height: 1),
+                  _SettingRow(
+                    icon: Icons.delete_outline_rounded,
+                    title: 'Clear local data',
+                    value: 'Protected',
+                  ),
                 ],
               ),
             ),

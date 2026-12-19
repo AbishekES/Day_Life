@@ -38,6 +38,21 @@ class PlannerScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
+                  const Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _RoutineMetaChip(
+                        icon: Icons.schedule_outlined,
+                        label: '7:00–7:45 AM',
+                      ),
+                      _RoutineMetaChip(
+                        icon: Icons.calendar_view_week_outlined,
+                        label: 'Mon–Sun',
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
                   const Row(
                     children: [
                       Expanded(
@@ -160,6 +175,40 @@ class PlannerScreen extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RoutineMetaChip extends StatelessWidget {
+  const _RoutineMetaChip({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: PlannerColors.panel,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: PlannerColors.line),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: PlannerColors.muted),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: const TextStyle(
+              color: PlannerColors.muted,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
