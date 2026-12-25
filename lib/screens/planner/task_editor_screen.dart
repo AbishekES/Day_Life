@@ -2,10 +2,8 @@ import 'package:flutter/material.dart' hide DateUtils;
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../database/app_database.dart';
 import '../../state/data_scope.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/daylife_colors.dart';
 import '../../utils/date_utils.dart';
 import '../../widgets/common.dart';
 
@@ -33,7 +31,7 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
   bool _withReminder = false;
   bool _reminderAfterSave = false;
 
-  Task? _existing;
+  // (task fields populated in _load)
 
   @override
   void initState() {
@@ -49,7 +47,6 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
     final t = await context.read<DataScope>().tasks.get(id);
     if (!mounted) return;
     setState(() {
-      _existing = t;
       _title.text = t.title;
       _description.text = t.description ?? '';
       _hasDue = t.dueAt != null;
@@ -76,9 +73,10 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
       lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
     );
     if (picked == null) return;
+    if (!mounted) return;
     final initialT = TimeOfDay.fromDateTime(_due);
     final time = await showTimePicker(context: context, initialTime: initialT);
-    if (time == null) return;
+    if (!mounted || time == null) return;
     setState(() {
       _due = DateTime(picked.year, picked.month, picked.day,
           time.hour, time.minute);
@@ -314,19 +312,23 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
                           ),
                         if (_withReminder && _hasDue) ...[
                           const SizedBox(height: 8),
-                          RadioListTile<bool>(
-                            title: const Text('Remind at due time'),
-                            value: false,
+                          RadioGroup<bool>(
                             groupValue: _reminderAfterSave,
                             onChanged: (v) =>
                                 setState(() => _reminderAfterSave = v ?? false),
-                          ),
-                          RadioListTile<bool>(
-                            title: const Text('Remind 15 minutes before'),
-                            value: true,
-                            groupValue: _reminderAfterSave,
-                            onChanged: (v) =>
-                                setState(() => _reminderAfterSave = v ?? false),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                RadioListTile<bool>(
+                                  title: const Text('Remind at due time'),
+                                  value: false,
+                                ),
+                                RadioListTile<bool>(
+                                  title: const Text('Remind 15 minutes before'),
+                                  value: true,
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ],

@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../data/settings_repository.dart';
 import '../../database/app_database.dart';
 import '../../state/data_scope.dart';
-import '../../theme/app_theme.dart';
 import '../../utils/date_utils.dart';
 
 /// Full-screen alarm ringing overlay. Wraps [child] and, when an unfired

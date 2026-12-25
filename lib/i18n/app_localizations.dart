@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -105,9 +104,6 @@ class AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
 
   @override
   bool shouldReload(covariant LocalizationsDelegate<AppLocalizations> old) => false;
-
-  @override
-  Future<void> unload(AppLocalizations localizations) async {}
 }
 
 /// Convenience access from within a widget tree.

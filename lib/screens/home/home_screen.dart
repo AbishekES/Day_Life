@@ -6,10 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../database/app_database.dart';
-import '../../state/auth_provider.dart';
 import '../../state/data_scope.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/daylife_colors.dart';
 import '../../utils/date_utils.dart';
 import '../../widgets/common.dart';
 
@@ -19,7 +17,6 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = paletteOf(context);
-    final auth = context.watch<AuthProvider>();
     final scope = context.watch<DataScope>();
 
     final now = DateTime.now();
@@ -473,7 +470,7 @@ class _ScheduleRow extends StatelessWidget {
               ],
             ),
           ),
-          if (trailing != null) trailing!,
+          ?trailing,
           const SizedBox(width: 8),
           StatusChip(status: status, label: statusLabel),
         ],

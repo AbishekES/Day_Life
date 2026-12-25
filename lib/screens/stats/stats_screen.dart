@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart' hide DateUtils;
 import 'package:provider/provider.dart';
 import 'package:rxdart/rxdart.dart';
@@ -7,7 +5,6 @@ import 'package:rxdart/rxdart.dart';
 import '../../database/app_database.dart';
 import '../../state/data_scope.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/daylife_colors.dart';
 import '../../utils/date_utils.dart';
 import '../../widgets/common.dart';
 
@@ -406,7 +403,6 @@ class _KpiCard extends StatelessWidget {
     required this.value,
     required this.delta,
     required this.positive,
-    this.tall = false,
   });
 
   final IconData icon;
@@ -414,7 +410,6 @@ class _KpiCard extends StatelessWidget {
   final String value;
   final String delta;
   final bool positive;
-  final bool tall;
 
   @override
   Widget build(BuildContext context) {
@@ -457,7 +452,6 @@ class _KpiCard extends StatelessWidget {
                   .labelMedium
                   ?.copyWith(color: c.onSurfaceVariant),
             ),
-            if (tall) const Spacer(),
           ],
         ),
       ),

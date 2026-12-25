@@ -87,7 +87,6 @@ class CardPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = paletteOf(context);
     return Card(
       child: Padding(
         padding: EdgeInsets.all(padding),
@@ -102,7 +101,7 @@ class CardPanel extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
-                if (trailing != null) trailing!,
+                ?trailing,
               ],
             ),
             SizedBox(height: padding / 2),

@@ -91,10 +91,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: () async {
+                      final messenger = ScaffoldMessenger.of(context);
                       final error =
                           await context.read<AuthProvider>().resetPassword(_email.text.trim());
                       if (!mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      messenger.showSnackBar(
                         SnackBar(
                           content: Text(
                             error ?? 'Reset link sent to ${_email.text.trim()}.',

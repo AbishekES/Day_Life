@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../../state/data_scope.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/daylife_colors.dart';
 import '../../utils/date_utils.dart';
 import '../../widgets/common.dart';
 
@@ -263,8 +262,9 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                             children: [
                               Expanded(
                                 child: DropdownButtonFormField<int>(
-                                  value: _monthlyDay,
-                          decoration: const InputDecoration(labelText: 'Day of month'),
+                                  initialValue: _monthlyDay,
+                                  decoration: const InputDecoration(
+                                      labelText: 'Day of month'),
                                   items: [
                                     for (var d = 1; d <= 31; d++)
                                       DropdownMenuItem(value: d, child: Text('Day $d')),
@@ -380,7 +380,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                                 .read<DataScope>()
                                 .routines
                                 .remove(widget.routineId!);
-                            if (!mounted) return;
+                            if (!context.mounted) return;
                             context.pop();
                           },
                           icon: const Icon(Icons.delete_outline),

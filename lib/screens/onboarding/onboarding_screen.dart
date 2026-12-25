@@ -81,7 +81,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final c = paletteOf(context);
-    final page = _pages[_index];
     final last = _index == _pages.length - 1;
     return Scaffold(
       body: SafeArea(

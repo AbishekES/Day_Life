@@ -8,7 +8,6 @@ import '../../state/auth_provider.dart';
 import '../../state/data_scope.dart';
 import '../../state/theme_provider.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/daylife_colors.dart';
 import '../../utils/backup_codec.dart';
 import '../../utils/date_utils.dart';
 import '../../widgets/common.dart';
@@ -90,7 +89,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             } else {
                               await auth.signOut();
                             }
-                            if (!mounted) return;
+                            if (!context.mounted) return;
                             context.go('/login');
                           },
                           icon: const Icon(Icons.logout, size: 18),
@@ -195,7 +194,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ? TextButton(
                           onPressed: () async {
                             await scope.sync.pushAll();
-                            if (mounted) {
+                            if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                     content: Text('Sync: ${scope.sync.lastResult ?? "done"}')),
@@ -227,7 +226,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       reminders: reminders,
                     );
                     await Clipboard.setData(ClipboardData(text: snapshot));
-                    if (mounted) {
+                    if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Backup copied to clipboard')),
                       );
@@ -242,7 +241,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () async {
                     final data = await Clipboard.getData('text/plain');
                     if (data?.text == null || data!.text!.trim().isEmpty) {
-                      if (!mounted) return;
+                      if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Clipboard is empty')),
                       );
@@ -250,12 +249,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     }
                     try {
                       await BackupCodec.decode(scope.db, data.text!);
-                      if (!mounted) return;
+                      if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Backup restored')),
                       );
                     } catch (e) {
-                      if (!mounted) return;
+                      if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text('Import failed: $e')),
                       );
@@ -295,7 +294,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     if (ok != true) return;
                     await scope.db.clearAllData();
                     await scope.reminders.cancelAll();
-                    if (!mounted) return;
+                    if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('All data cleared')),
                     );
@@ -309,7 +308,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () async {
                     await scope.settings.setBool(
                         SettingsRepository.keyOnboardingDone, false);
-                    if (!mounted) return;
+                    if (!context.mounted) return;
                     context.go('/onboarding');
                   },
                 ),

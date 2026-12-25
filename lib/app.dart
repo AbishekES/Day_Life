@@ -2,29 +2,20 @@ import 'package:flutter/material.dart' hide DateUtils;
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import 'data/settings_repository.dart';
 import 'i18n/app_localizations.dart';
 import 'screens/alarm/alarm_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
-import 'screens/calendar/calendar_screen.dart';
 import 'screens/calendar/event_editor_screen.dart';
-import 'screens/home/home_screen.dart';
 import 'screens/main/main_shell.dart';
 import 'screens/onboarding/onboarding_screen.dart';
-import 'screens/planner/planner_screen.dart';
 import 'screens/planner/routine_editor_screen.dart';
 import 'screens/planner/task_editor_screen.dart';
 import 'screens/reminders/reminder_center.dart';
 import 'screens/settings/settings_screen.dart';
-import 'screens/stats/stats_screen.dart';
-import 'screens/timeline/timeline_screen.dart';
 import 'state/auth_provider.dart';
-import 'state/data_scope.dart';
 import 'state/theme_provider.dart';
 import 'theme/app_theme.dart';
-import 'theme/daylife_colors.dart';
-import 'utils/date_utils.dart';
 
 class DayLifeApp extends StatelessWidget {
   const DayLifeApp({super.key});
@@ -110,7 +101,6 @@ final GoRouter _router = GoRouter(
     final auth = context.read<AuthProvider>();
     final loc = state.matchedLocation;
     final isAuthRoute = loc == '/login' || loc == '/register';
-    final isOnboarding = loc == '/onboarding';
 
     if (!auth.isInitialized) return null;
 

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart' hide DateUtils;
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/settings_repository.dart';
@@ -7,7 +6,6 @@ import '../../database/app_database.dart';
 import '../../services/notification_service.dart';
 import '../../state/data_scope.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/daylife_colors.dart';
 import '../../utils/date_utils.dart';
 import '../../widgets/common.dart';
 
@@ -213,19 +211,24 @@ class _ReminderCenterScreenState extends State<ReminderCenterScreen> {
       builder: (context) => SimpleDialog(
         title: const Text('Alarm or reminder?'),
         children: [
-          RadioListTile(
-            title: const Text('Alarm'),
-            subtitle: const Text('Loud wake-up channel, vibration on'),
-            value: true,
+          RadioGroup<bool>(
             groupValue: null,
             onChanged: (v) => Navigator.of(context).pop(v),
-          ),
-          RadioListTile(
-            title: const Text('Reminder'),
-            subtitle: const Text('Quiet notification channel'),
-            value: false,
-            groupValue: null,
-            onChanged: (v) => Navigator.of(context).pop(v),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RadioListTile<bool>(
+                  title: const Text('Alarm'),
+                  subtitle: const Text('Loud wake-up channel, vibration on'),
+                  value: true,
+                ),
+                RadioListTile<bool>(
+                  title: const Text('Reminder'),
+                  subtitle: const Text('Quiet notification channel'),
+                  value: false,
+                ),
+              ],
+            ),
           ),
         ],
       ),

@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 
 import '../../state/auth_provider.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/daylife_colors.dart';
 
 /// Shared chrome (logo, title, guest-mode card) for the auth screens.
 class AuthScaffold extends StatelessWidget {

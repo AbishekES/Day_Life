@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../../state/data_scope.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/daylife_colors.dart';
 import '../../utils/date_utils.dart';
 import '../../widgets/common.dart';
 
@@ -68,8 +67,10 @@ class _EventEditorScreenState extends State<EventEditorScreen> {
       setState(() => _start = DateTime(d.year, d.month, d.day));
       return;
     }
+    if (!mounted) return;
     final initialT = TimeOfDay.fromDateTime(_start);
     final t = await showTimePicker(context: context, initialTime: initialT);
+    if (!mounted) return;
     setState(() {
       _start = DateTime(d.year, d.month, d.day, t?.hour ?? initialT.hour,
           t?.minute ?? initialT.minute);
@@ -91,8 +92,10 @@ class _EventEditorScreenState extends State<EventEditorScreen> {
       setState(() => _end = DateTime(d.year, d.month, d.day));
       return;
     }
+    if (!mounted) return;
     final initialT = TimeOfDay.fromDateTime(_end);
     final t = await showTimePicker(context: context, initialTime: initialT);
+    if (!mounted) return;
     setState(() => _end = DateTime(d.year, d.month, d.day,
         t?.hour ?? initialT.hour, t?.minute ?? initialT.minute));
   }
@@ -276,11 +279,9 @@ class _EventEditorScreenState extends State<EventEditorScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: () async {
-                            await context
-                                .read<DataScope>()
-                                .events
-                                .remove(widget.eventId!);
+                          onPressed: () {
+                            if (!mounted) return;
+                            context.read<DataScope>().events.remove(widget.eventId!);
                             if (!mounted) return;
                             context.pop();
                           },

@@ -35,7 +35,6 @@ class DateUtils {
   }
 
   /// Relative "due" label (e.g. "in 3 h", "yesterday").
-  @visibleForTesting
   static String relativeDue(DateTime dueAt, {DateTime? now}) {
     now ??= DateTime.now();
     final diff = dueAt.difference(now);

@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../database/app_database.dart';
 import '../../state/data_scope.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/daylife_colors.dart';
 import '../../utils/date_utils.dart';
 import '../../widgets/common.dart';
 

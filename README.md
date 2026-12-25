@@ -95,7 +95,7 @@ DayLife V2 focuses on intelligent and advanced productivity features, making the
 
 ### ⚠️ V2 Scope Clarifications
 
-- **NOT included**: AI chatbot, AI voice commands, voice task creation, AI task assignment
+- **NOT included**: AI chatbot,
 - **Included**: Simple predefined native TTS announcements without AI assistant
 - **Focus**: Making DayLife smarter through intelligent scheduling, productivity insights, and advanced tracking — not conversational AI
 
@@ -180,7 +180,7 @@ MIT License - see LICENSE file for details.
 
 - **GitHub**: [https://github.com/AbishekES/Day_Life](https://github.com/AbishekES/Day_Life)
 - **Issues**: Use GitHub Issues for bugs and feature requests
-- **Email**: Available via GitHub profile
+- **Email**: abishekes4@gmail.com
 
 ---
 

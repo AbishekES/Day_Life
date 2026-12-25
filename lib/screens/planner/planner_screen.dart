@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../database/app_database.dart';
 import '../../state/data_scope.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/daylife_colors.dart';
 import '../../utils/date_utils.dart';
 import '../../widgets/common.dart';
 
@@ -103,8 +102,8 @@ class _RoutinesTab extends StatelessWidget {
                         )
                       else
                         for (final i in [
-                          ...instances.where((i) => !i.instance.completed).toList(),
-                          ...instances.where((i) => i.instance.completed).toList(),
+                          ...instances.where((i) => !i.instance.completed),
+                          ...instances.where((i) => i.instance.completed),
                         ])
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -363,8 +362,9 @@ class _TasksTabState extends State<_TasksTab> {
                     key: ValueKey('t${t.id}'),
                     direction: DismissDirection.endToStart,
                     onDismissed: (_) async {
+                      final messenger = ScaffoldMessenger.of(context);
                       await scope.tasks.remove(t.id);
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      messenger.showSnackBar(
                         const SnackBar(content: Text('Task deleted')),
                       );
                     },

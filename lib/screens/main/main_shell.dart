@@ -112,7 +112,7 @@ class _MainShellState extends State<MainShell> {
     return Scaffold(
       body: Column(
         children: [
-          _TopBar(onSettings: () => context.go('/settings'), tab: _tab),
+          topBar(onSettings: () => context.go('/settings'), tab: _tab),
           Expanded(
             child: IndexedStack(
               index: _tab,
@@ -141,7 +141,7 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
-  Widget _TopBar({required VoidCallback onSettings, required int tab}) {
+  Widget topBar({required VoidCallback onSettings, required int tab}) {
     final c = paletteOf(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppTheme.pageMargin, vertical: 6),
@@ -215,7 +215,6 @@ class _NotificationButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scope = context.watch<DataScope>();
     if (!scope.isOpen) return const SizedBox.shrink();
-    final c = paletteOf(context);
     return StreamBuilder<List<Reminder>>(
       stream: scope.db.watchReminders(),
       builder: (context, snapshot) {

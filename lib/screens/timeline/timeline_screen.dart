@@ -6,7 +6,6 @@ import 'package:rxdart/rxdart.dart';
 import '../../database/app_database.dart';
 import '../../state/data_scope.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/daylife_colors.dart';
 import '../../utils/date_utils.dart';
 import '../../widgets/common.dart';
 
@@ -155,7 +154,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                             child: Padding(
                               padding: const EdgeInsets.only(top: 4),
                               child: Text(
-                                h.toString().padLeft(2, '0') + ':00',
+                                '${h.toString().padLeft(2, '0')}:00',
                                 style: Theme.of(context)
                                     .textTheme
                                     .labelMedium
