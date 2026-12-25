@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import 'config/supabase_config.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 import 'state/auth_provider.dart';
 import 'state/data_scope.dart';
 import 'state/theme_provider.dart';
@@ -9,7 +9,15 @@ import 'app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SupabaseConfig.initialize();
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (e) {
+    // Firebase not configured yet — show a clear setup error instead of crashing.
+    debugPrint('Firebase initialization failed: $e');
+  }
+
   runApp(
     MultiProvider(
       providers: [

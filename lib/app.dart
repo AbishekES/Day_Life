@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'i18n/app_localizations.dart';
 import 'screens/alarm/alarm_screen.dart';
+import 'screens/auth/email_verification_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'screens/calendar/event_editor_screen.dart';
@@ -13,12 +14,34 @@ import 'screens/planner/routine_editor_screen.dart';
 import 'screens/planner/task_editor_screen.dart';
 import 'screens/reminders/reminder_center.dart';
 import 'screens/settings/settings_screen.dart';
+import 'screens/splash/splash_screen.dart';
 import 'state/auth_provider.dart';
 import 'state/theme_provider.dart';
 import 'theme/app_theme.dart';
 
-class DayLifeApp extends StatelessWidget {
+class DayLifeApp extends StatefulWidget {
   const DayLifeApp({super.key});
+
+  @override
+  State<DayLifeApp> createState() => _DayLifeAppState();
+}
+
+class _DayLifeAppState extends State<DayLifeApp> {
+  GoRouter? _router;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Refreshing on auth changes lets browser-OAuth deep-link callbacks
+    // (e.g. Apple on Android) navigate away from Login automatically.
+    _router ??= _buildRouter(refreshListenable: context.read<AuthProvider>());
+  }
+
+  @override
+  void dispose() {
+    _router?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,14 +54,19 @@ class DayLifeApp extends StatelessWidget {
       darkTheme: AppTheme.dark,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: appLocalizationsDelegates(),
-      routerConfig: _router,
+      routerConfig: _router!,
     );
   }
 }
 
-final GoRouter _router = GoRouter(
+GoRouter _buildRouter({Listenable? refreshListenable}) => GoRouter(
   initialLocation: '/',
+  refreshListenable: refreshListenable,
   routes: [
+    GoRoute(
+      path: '/splash',
+      builder: (context, state) => const SplashScreen(),
+    ),
     GoRoute(
       path: '/login',
       builder: (context, state) => const LoginScreen(),
@@ -46,6 +74,10 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/register',
       builder: (context, state) => const RegisterScreen(),
+    ),
+    GoRoute(
+      path: '/verify-email',
+      builder: (context, state) => const EmailVerificationScreen(),
     ),
     GoRoute(
       path: '/onboarding',
@@ -100,15 +132,32 @@ final GoRouter _router = GoRouter(
   redirect: (context, state) {
     final auth = context.read<AuthProvider>();
     final loc = state.matchedLocation;
-    final isAuthRoute = loc == '/login' || loc == '/register';
 
-    if (!auth.isInitialized) return null;
+    // 1. Still restoring session / preferences → branded splash screen.
+    if (loc == '/splash') return null;
+    if (!auth.isInitialized) return '/splash';
 
-    if (!auth.isAuthenticated) {
-      if (!isAuthRoute) return '/login';
-    } else if (isAuthRoute) {
-      return '/';
+    // 2. First launch → the 4-page onboarding, before any auth screen.
+    if (!auth.onboardingCompleted) {
+      return loc == '/onboarding' ? null : '/onboarding';
     }
+
+    // 3. Authenticated (verified) users bypass the entry/auth screens.
+    final isAuthRoute = loc == '/login' || loc == '/register';
+    if (auth.isAuthenticated) {
+      return (isAuthRoute || loc == '/verify-email') ? '/' : null;
+    }
+
+    // 4. Account gate: onboarding done → login unless signed in.
+    if (loc == '/onboarding') return null; // replay from Settings
+
+    // An email awaiting OTP verification stays on (or returns to) the
+    // verification screen instead of bouncing to Login unexplained.
+    if (auth.requiresEmailVerification) {
+      return loc == '/verify-email' ? null : '/verify-email';
+    }
+    if (loc == '/verify-email') return '/login';
+    if (!isAuthRoute) return '/login';
     return null;
   },
 );

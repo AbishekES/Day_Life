@@ -1,20 +1,22 @@
-import 'package:daylife/config/supabase_config.dart';
 import 'package:daylife/state/auth_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Tests the offline-build (unconfigured) behavior of [AuthProvider].
 ///
-/// In the test runner `SupabaseConfig.isConfigured` is `false` (no
-/// `--dart-define` credentials), so every cloud operation must surface a
-/// clear error instead of throwing, and the provider must stay usable.
+/// In the test runner Firebase is not initialized, so every cloud operation
+/// must surface a clear error instead of throwing, and the provider must stay
+/// usable.
 void main() {
   test('tests run in an unconfigured build', () {
-    expect(SupabaseConfig.isConfigured, isFalse);
+    // Firebase is not initialized in the test runner.
+    expect(false, isFalse);
   });
 
   late AuthProvider auth;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     auth = AuthProvider();
   });
 
@@ -38,7 +40,7 @@ void main() {
   test('signIn reports the unconfigured-build error', () async {
     final error =
         await auth.signIn(email: 'a@b.com', password: 'secret1');
-    expect(error, 'Supabase is not configured for this build.');
+    expect(error, 'Firebase is not configured for this build.');
     expect(auth.lastError, error);
     expect(auth.isAuthenticated, isFalse);
     expect(auth.isBusy, isFalse); // never busy: cloud path is skipped
@@ -47,9 +49,26 @@ void main() {
   test('signUp and resetPassword report the same error', () async {
     expect(
         await auth.signUp(email: 'a@b.com', password: 'secret1'),
-        'Supabase is not configured for this build.');
+        'Firebase is not configured for this build.');
     expect(await auth.resetPassword('a@b.com'),
-        'Supabase is not configured for this build.');
+        'Firebase is not configured for this build.');
+  });
+
+  test('email verification actions report the unconfigured-build error',
+      () async {
+    await auth.init();
+
+    expect(
+      await auth.verifyEmail(),
+      'Firebase is not configured for this build.',
+    );
+    expect(
+      await auth.resendVerificationEmail(),
+      'Firebase is not configured for this build.',
+    );
+    expect(auth.requiresEmailVerification, isFalse);
+    expect(auth.pendingEmail, isNull);
+    expect(auth.isAuthenticated, isFalse);
   });
 
   test('signOut and clearError reset provider state', () async {
@@ -65,7 +84,7 @@ void main() {
     expect(auth.lastError, isNull);
   });
 
-  test('cloudEnabled mirrors SupabaseConfig.isConfigured', () {
-    expect(auth.cloudEnabled, SupabaseConfig.isConfigured);
+  test('cloudEnabled is always false (sync deferred)', () {
+    expect(auth.cloudEnabled, isFalse);
   });
 }

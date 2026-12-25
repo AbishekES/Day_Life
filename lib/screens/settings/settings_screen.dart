@@ -297,6 +297,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () async {
                     await scope.settings.setBool(
                         SettingsRepository.keyOnboardingDone, false);
+                    await auth.replayOnboarding();
                     if (!context.mounted) return;
                     context.go('/onboarding');
                   },

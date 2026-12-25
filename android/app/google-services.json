@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "749308270155",
+    "project_id": "device-streaming-d8cbbf78",
+    "storage_bucket": "device-streaming-d8cbbf78.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:749308270155:android:48b5404276bd2e2738dfce",
+        "android_client_info": {
+          "package_name": "com.daylife.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyABwKpQIy3IRL6aw8RlbaJTnVuRBbWfrKU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:749308270155:android:7ff082b9e950b68f38dfce",
+        "android_client_info": {
+          "package_name": "com.example.day_life"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyABwKpQIy3IRL6aw8RlbaJTnVuRBbWfrKU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../state/auth_provider.dart';
 import '../../widgets/auth_scaffold.dart';
+import '../../widgets/social_auth_buttons.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -41,13 +42,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!mounted) return;
     if (error != null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Account created. If email confirmation is on, check your inbox.'),
-        ),
-      );
-      // Session may or may not exist depending on Supabase config; let the user continue.
+      return;
+    }
+    if (auth.requiresEmailVerification) {
+      // Email confirmation is enabled on the project: stay in a pending state
+      // and collect the 6-digit code instead of redirecting to Login.
+      context.go('/verify-email');
+    } else if (auth.isAuthenticated) {
+      // Auto-confirm project setting: a verified session is already active.
       context.go('/');
     }
   }
@@ -130,6 +132,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ],
             ),
           ),
+          const SocialAuthButtons(),
           Center(
             child: TextButton(
               onPressed: () => context.go('/login'),

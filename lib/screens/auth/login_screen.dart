@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../state/auth_provider.dart';
 import '../../widgets/auth_scaffold.dart';
+import '../../widgets/social_auth_buttons.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -35,9 +36,15 @@ class _LoginScreenState extends State<LoginScreen> {
     );
     if (!mounted) return;
     if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error)),
-      );
+      if (auth.requiresEmailVerification) {
+        // Unconfirmed account: go to the verification screen, which explains
+        // that the email still has to be verified and offers a resend.
+        context.go('/verify-email');
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error)),
+        );
+      }
     } else {
       // onAuthStateChange updates the provider; the router redirect sends
       // the user to the shell.
@@ -121,6 +128,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
           ),
+          const SocialAuthButtons(),
           Center(
             child: TextButton(
               onPressed: () => context.go('/register'),

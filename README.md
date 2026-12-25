@@ -52,6 +52,28 @@ flutter run --dart-define=SUPABASE_URL=https://YOUR-PROJECT.supabase.co \
 
 Without these credentials, the app runs fully offline (guest mode only) — all features work locally.
 
+### 🔐 Google & Apple Sign-In
+
+The Login and Register screens include **Continue with Google** and **Continue with Apple** (creating an account on first use, signing in afterwards). The app exchanges native provider ID tokens with Supabase; where a native SDK is not available (Apple on Android, Google on web/desktop) it falls back to Supabase's browser OAuth flow with the deep link `com.daylife.app://login-callback`.
+
+1. **Enable the providers in Supabase** → Authentication → Providers:
+   - **Google**: paste the Google Cloud OAuth *Web* Client ID and Client Secret.
+   - **Apple**: configure the Apple Developer Service ID / Team ID / Key ID / private key (`.p8`). Use the app bundle ID `com.daylife.app` for native iOS/macOS and the Service ID for the browser flow.
+2. **Redirect URLs** → Authentication → URL Configuration → Redirect URLs: add `com.daylife.app://login-callback` (needed for the browser fallback).
+3. **Google Cloud OAuth clients**:
+   - *Web application* client → use its ID as `GOOGLE_SERVER_CLIENT_ID` for Android.
+   - *Android* client for package `com.daylife.app` + your signing SHA-1.
+   - *iOS* client → use its ID as `GOOGLE_IOS_CLIENT_ID` (and add its reversed client ID URL scheme in `ios/Runner/Info.plist`).
+4. **Apple platform**: enable the **Sign in with Apple** capability for the `Runner` target in Xcode.
+5. **Build with the Google IDs**:
+   ```bash
+   flutter build apk --release \
+     --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id>.apps.googleusercontent.com
+   ```
+   The redirect URL can be overridden with `--dart-define=OAUTH_REDIRECT_URL=...` (also update the Android intent filter / iOS URL scheme to match).
+
+If a provider is not enabled on the Supabase project, tapping its button shows a clear in-app message instead of leaving the app stuck in a browser or account picker.
+
 ### 📦 Build & Run
 
 ```bash

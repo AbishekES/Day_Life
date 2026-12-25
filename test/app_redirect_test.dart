@@ -6,6 +6,7 @@ import 'package:daylife/state/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _app(AuthProvider auth) => MultiProvider(
       providers: [
@@ -27,6 +28,13 @@ Finder _formField(String label) => find.byWidgetPredicate(
     );
 
 void main() {
+  setUp(() {
+    // Onboarding already completed, nothing pending: start at Login.
+    SharedPreferences.setMockInitialValues({
+      AuthProvider.onboardingPrefsKey: true,
+    });
+  });
+
   testWidgets('unauthenticated users are redirected to /login',
       (tester) async {
     final auth = AuthProvider();
@@ -55,7 +63,7 @@ void main() {
     await tester.tap(find.text('Sign In'));
     await tester.pump();
     expect(
-      find.text('Supabase is not configured for this build.'),
+      find.text('Firebase is not configured for this build.'),
       findsOneWidget,
     );
     expect(auth.isAuthenticated, isFalse);

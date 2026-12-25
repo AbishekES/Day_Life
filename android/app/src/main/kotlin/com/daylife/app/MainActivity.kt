@@ -1,4 +1,4 @@
-package com.example.demo_work
+package com.daylife.app
 
 import io.flutter.embedding.android.FlutterActivity
 
