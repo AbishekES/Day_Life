@@ -63,6 +63,7 @@ class BackupCodec {
                 color: Value(e['color'] as int? ?? 0xFF22D3EE),
                 createdAt: e['createdAt'] as int? ??
                     DateTime.now().millisecondsSinceEpoch,
+                updatedAt: Value(e['updatedAt'] as int? ?? 0),
               ),
               mode: InsertMode.insertOrReplace,
             );
@@ -82,6 +83,7 @@ class BackupCodec {
                     r['enabled'] == true),
                 createdAt: r['createdAt'] as int? ??
                     DateTime.now().millisecondsSinceEpoch,
+                updatedAt: Value(r['updatedAt'] as int? ?? 0),
               ),
               mode: InsertMode.insertOrReplace,
             );
@@ -132,6 +134,7 @@ class BackupCodec {
                 fired: Value((m['fired'] as int?) == 1 || m['fired'] == true),
                 createdAt: m['createdAt'] as int? ??
                     DateTime.now().millisecondsSinceEpoch,
+                updatedAt: Value(m['updatedAt'] as int? ?? 0),
               ),
               mode: InsertMode.insertOrReplace,
             );
@@ -163,6 +166,7 @@ class BackupCodec {
         'note': r.note,
         'enabled': r.enabled ? 1 : 0,
         'createdAt': r.createdAt,
+        'updatedAt': r.updatedAt,
       };
 
   static Map<String, dynamic> _instanceJson(RoutineInstance i) => {
@@ -182,6 +186,7 @@ class BackupCodec {
         'allDay': e.allDay ? 1 : 0,
         'color': e.color,
         'createdAt': e.createdAt,
+        'updatedAt': e.updatedAt,
       };
 
   static Map<String, dynamic> _reminderJson(Reminder m) => {
@@ -192,6 +197,7 @@ class BackupCodec {
         'channel': m.channel,
         'fired': m.fired ? 1 : 0,
         'createdAt': m.createdAt,
+        'updatedAt': m.updatedAt,
       };
 
   /// 32-bit FNV-1a checksum (hex, 8 chars).

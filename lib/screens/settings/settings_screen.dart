@@ -175,14 +175,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   subtitle: Text(
                     auth.cloudEnabled
                         ? (scope.sync.lastSync == null
-                            ? 'Connected · Supabase ready'
+                            ? 'Connected · two-way sync (Supabase)'
                             : 'Last sync ${DateUtils.formatDateTime(scope.sync.lastSync!)}')
                         : 'No cloud credentials in this build — everything runs locally.',
                   ),
                   trailing: auth.cloudEnabled
                       ? TextButton(
                           onPressed: () async {
-                            await scope.sync.pushAll();
+                            await scope.sync.syncNow();
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
@@ -316,7 +316,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 4),
                   Text(
                     'DayLife V1 · offline-first daily planner.\n'
-                    'Tasks, routines, calendar, timeline, reminders and statistics live in a local encrypted database; cloud sync (Supabase) activates when credentials are provided at build time. Language: English (more coming).',
+                    'Tasks, routines, calendar, timeline, reminders and statistics live in a local per-user database; two-way cloud sync (Supabase) activates when credentials are provided at build time. Language: English (more coming).',
                     style: Theme.of(context)
                         .textTheme
                         .labelMedium

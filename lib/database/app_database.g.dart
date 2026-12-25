@@ -675,6 +675,18 @@ class $RoutinesTable extends Routines with TableInfo<$RoutinesTable, Routine> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -686,6 +698,7 @@ class $RoutinesTable extends Routines with TableInfo<$RoutinesTable, Routine> {
     note,
     enabled,
     createdAt,
+    updatedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -760,6 +773,12 @@ class $RoutinesTable extends Routines with TableInfo<$RoutinesTable, Routine> {
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -805,6 +824,10 @@ class $RoutinesTable extends Routines with TableInfo<$RoutinesTable, Routine> {
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
       )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
     );
   }
 
@@ -832,6 +855,7 @@ class Routine extends DataClass implements Insertable<Routine> {
   final String? note;
   final bool enabled;
   final int createdAt;
+  final int updatedAt;
   const Routine({
     required this.id,
     required this.name,
@@ -842,6 +866,7 @@ class Routine extends DataClass implements Insertable<Routine> {
     this.note,
     required this.enabled,
     required this.createdAt,
+    required this.updatedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -857,6 +882,7 @@ class Routine extends DataClass implements Insertable<Routine> {
     }
     map['enabled'] = Variable<bool>(enabled);
     map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
     return map;
   }
 
@@ -871,6 +897,7 @@ class Routine extends DataClass implements Insertable<Routine> {
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       enabled: Value(enabled),
       createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
     );
   }
 
@@ -889,6 +916,7 @@ class Routine extends DataClass implements Insertable<Routine> {
       note: serializer.fromJson<String?>(json['note']),
       enabled: serializer.fromJson<bool>(json['enabled']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
   }
   @override
@@ -904,6 +932,7 @@ class Routine extends DataClass implements Insertable<Routine> {
       'note': serializer.toJson<String?>(note),
       'enabled': serializer.toJson<bool>(enabled),
       'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
     };
   }
 
@@ -917,6 +946,7 @@ class Routine extends DataClass implements Insertable<Routine> {
     Value<String?> note = const Value.absent(),
     bool? enabled,
     int? createdAt,
+    int? updatedAt,
   }) => Routine(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -927,6 +957,7 @@ class Routine extends DataClass implements Insertable<Routine> {
     note: note.present ? note.value : this.note,
     enabled: enabled ?? this.enabled,
     createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
   );
   Routine copyWithCompanion(RoutinesCompanion data) {
     return Routine(
@@ -943,6 +974,7 @@ class Routine extends DataClass implements Insertable<Routine> {
       note: data.note.present ? data.note.value : this.note,
       enabled: data.enabled.present ? data.enabled.value : this.enabled,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
 
@@ -957,7 +989,8 @@ class Routine extends DataClass implements Insertable<Routine> {
           ..write('timeOfDay: $timeOfDay, ')
           ..write('note: $note, ')
           ..write('enabled: $enabled, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
@@ -973,6 +1006,7 @@ class Routine extends DataClass implements Insertable<Routine> {
     note,
     enabled,
     createdAt,
+    updatedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -986,7 +1020,8 @@ class Routine extends DataClass implements Insertable<Routine> {
           other.timeOfDay == this.timeOfDay &&
           other.note == this.note &&
           other.enabled == this.enabled &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
 }
 
 class RoutinesCompanion extends UpdateCompanion<Routine> {
@@ -999,6 +1034,7 @@ class RoutinesCompanion extends UpdateCompanion<Routine> {
   final Value<String?> note;
   final Value<bool> enabled;
   final Value<int> createdAt;
+  final Value<int> updatedAt;
   const RoutinesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -1009,6 +1045,7 @@ class RoutinesCompanion extends UpdateCompanion<Routine> {
     this.note = const Value.absent(),
     this.enabled = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
   });
   RoutinesCompanion.insert({
     this.id = const Value.absent(),
@@ -1020,6 +1057,7 @@ class RoutinesCompanion extends UpdateCompanion<Routine> {
     this.note = const Value.absent(),
     this.enabled = const Value.absent(),
     required int createdAt,
+    this.updatedAt = const Value.absent(),
   }) : name = Value(name),
        createdAt = Value(createdAt);
   static Insertable<Routine> custom({
@@ -1032,6 +1070,7 @@ class RoutinesCompanion extends UpdateCompanion<Routine> {
     Expression<String>? note,
     Expression<bool>? enabled,
     Expression<int>? createdAt,
+    Expression<int>? updatedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1043,6 +1082,7 @@ class RoutinesCompanion extends UpdateCompanion<Routine> {
       if (note != null) 'note': note,
       if (enabled != null) 'enabled': enabled,
       if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
 
@@ -1056,6 +1096,7 @@ class RoutinesCompanion extends UpdateCompanion<Routine> {
     Value<String?>? note,
     Value<bool>? enabled,
     Value<int>? createdAt,
+    Value<int>? updatedAt,
   }) {
     return RoutinesCompanion(
       id: id ?? this.id,
@@ -1067,6 +1108,7 @@ class RoutinesCompanion extends UpdateCompanion<Routine> {
       note: note ?? this.note,
       enabled: enabled ?? this.enabled,
       createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 
@@ -1100,6 +1142,9 @@ class RoutinesCompanion extends UpdateCompanion<Routine> {
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
     return map;
   }
 
@@ -1114,7 +1159,8 @@ class RoutinesCompanion extends UpdateCompanion<Routine> {
           ..write('timeOfDay: $timeOfDay, ')
           ..write('note: $note, ')
           ..write('enabled: $enabled, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
@@ -1563,6 +1609,18 @@ class $CalendarEventsTable extends CalendarEvents
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1573,6 +1631,7 @@ class $CalendarEventsTable extends CalendarEvents
     allDay,
     color,
     createdAt,
+    updatedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1639,6 +1698,12 @@ class $CalendarEventsTable extends CalendarEvents
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -1680,6 +1745,10 @@ class $CalendarEventsTable extends CalendarEvents
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
       )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
     );
   }
 
@@ -1700,6 +1769,7 @@ class CalendarEvent extends DataClass implements Insertable<CalendarEvent> {
   /// ARGB color as int.
   final int color;
   final int createdAt;
+  final int updatedAt;
   const CalendarEvent({
     required this.id,
     required this.title,
@@ -1709,6 +1779,7 @@ class CalendarEvent extends DataClass implements Insertable<CalendarEvent> {
     required this.allDay,
     required this.color,
     required this.createdAt,
+    required this.updatedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1723,6 +1794,7 @@ class CalendarEvent extends DataClass implements Insertable<CalendarEvent> {
     map['all_day'] = Variable<bool>(allDay);
     map['color'] = Variable<int>(color);
     map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
     return map;
   }
 
@@ -1738,6 +1810,7 @@ class CalendarEvent extends DataClass implements Insertable<CalendarEvent> {
       allDay: Value(allDay),
       color: Value(color),
       createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
     );
   }
 
@@ -1755,6 +1828,7 @@ class CalendarEvent extends DataClass implements Insertable<CalendarEvent> {
       allDay: serializer.fromJson<bool>(json['allDay']),
       color: serializer.fromJson<int>(json['color']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
   }
   @override
@@ -1769,6 +1843,7 @@ class CalendarEvent extends DataClass implements Insertable<CalendarEvent> {
       'allDay': serializer.toJson<bool>(allDay),
       'color': serializer.toJson<int>(color),
       'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
     };
   }
 
@@ -1781,6 +1856,7 @@ class CalendarEvent extends DataClass implements Insertable<CalendarEvent> {
     bool? allDay,
     int? color,
     int? createdAt,
+    int? updatedAt,
   }) => CalendarEvent(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -1790,6 +1866,7 @@ class CalendarEvent extends DataClass implements Insertable<CalendarEvent> {
     allDay: allDay ?? this.allDay,
     color: color ?? this.color,
     createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
   );
   CalendarEvent copyWithCompanion(CalendarEventsCompanion data) {
     return CalendarEvent(
@@ -1801,6 +1878,7 @@ class CalendarEvent extends DataClass implements Insertable<CalendarEvent> {
       allDay: data.allDay.present ? data.allDay.value : this.allDay,
       color: data.color.present ? data.color.value : this.color,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
 
@@ -1814,7 +1892,8 @@ class CalendarEvent extends DataClass implements Insertable<CalendarEvent> {
           ..write('endAt: $endAt, ')
           ..write('allDay: $allDay, ')
           ..write('color: $color, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
@@ -1829,6 +1908,7 @@ class CalendarEvent extends DataClass implements Insertable<CalendarEvent> {
     allDay,
     color,
     createdAt,
+    updatedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -1841,7 +1921,8 @@ class CalendarEvent extends DataClass implements Insertable<CalendarEvent> {
           other.endAt == this.endAt &&
           other.allDay == this.allDay &&
           other.color == this.color &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
 }
 
 class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
@@ -1853,6 +1934,7 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
   final Value<bool> allDay;
   final Value<int> color;
   final Value<int> createdAt;
+  final Value<int> updatedAt;
   const CalendarEventsCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
@@ -1862,6 +1944,7 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
     this.allDay = const Value.absent(),
     this.color = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
   });
   CalendarEventsCompanion.insert({
     this.id = const Value.absent(),
@@ -1872,6 +1955,7 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
     this.allDay = const Value.absent(),
     this.color = const Value.absent(),
     required int createdAt,
+    this.updatedAt = const Value.absent(),
   }) : title = Value(title),
        startAt = Value(startAt),
        endAt = Value(endAt),
@@ -1885,6 +1969,7 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
     Expression<bool>? allDay,
     Expression<int>? color,
     Expression<int>? createdAt,
+    Expression<int>? updatedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1895,6 +1980,7 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
       if (allDay != null) 'all_day': allDay,
       if (color != null) 'color': color,
       if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
 
@@ -1907,6 +1993,7 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
     Value<bool>? allDay,
     Value<int>? color,
     Value<int>? createdAt,
+    Value<int>? updatedAt,
   }) {
     return CalendarEventsCompanion(
       id: id ?? this.id,
@@ -1917,6 +2004,7 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
       allDay: allDay ?? this.allDay,
       color: color ?? this.color,
       createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 
@@ -1947,6 +2035,9 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
     return map;
   }
 
@@ -1960,7 +2051,8 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
           ..write('endAt: $endAt, ')
           ..write('allDay: $allDay, ')
           ..write('color: $color, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
@@ -2048,6 +2140,18 @@ class $RemindersTable extends Reminders
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2057,6 +2161,7 @@ class $RemindersTable extends Reminders
     channel,
     fired,
     createdAt,
+    updatedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2115,6 +2220,12 @@ class $RemindersTable extends Reminders
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -2152,6 +2263,10 @@ class $RemindersTable extends Reminders
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
       )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
     );
   }
 
@@ -2169,6 +2284,7 @@ class Reminder extends DataClass implements Insertable<Reminder> {
   final String channel;
   final bool fired;
   final int createdAt;
+  final int updatedAt;
   const Reminder({
     required this.id,
     required this.title,
@@ -2177,6 +2293,7 @@ class Reminder extends DataClass implements Insertable<Reminder> {
     required this.channel,
     required this.fired,
     required this.createdAt,
+    required this.updatedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2190,6 +2307,7 @@ class Reminder extends DataClass implements Insertable<Reminder> {
     map['channel'] = Variable<String>(channel);
     map['fired'] = Variable<bool>(fired);
     map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
     return map;
   }
 
@@ -2204,6 +2322,7 @@ class Reminder extends DataClass implements Insertable<Reminder> {
       channel: Value(channel),
       fired: Value(fired),
       createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
     );
   }
 
@@ -2220,6 +2339,7 @@ class Reminder extends DataClass implements Insertable<Reminder> {
       channel: serializer.fromJson<String>(json['channel']),
       fired: serializer.fromJson<bool>(json['fired']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
   }
   @override
@@ -2233,6 +2353,7 @@ class Reminder extends DataClass implements Insertable<Reminder> {
       'channel': serializer.toJson<String>(channel),
       'fired': serializer.toJson<bool>(fired),
       'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
     };
   }
 
@@ -2244,6 +2365,7 @@ class Reminder extends DataClass implements Insertable<Reminder> {
     String? channel,
     bool? fired,
     int? createdAt,
+    int? updatedAt,
   }) => Reminder(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -2252,6 +2374,7 @@ class Reminder extends DataClass implements Insertable<Reminder> {
     channel: channel ?? this.channel,
     fired: fired ?? this.fired,
     createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
   );
   Reminder copyWithCompanion(RemindersCompanion data) {
     return Reminder(
@@ -2262,6 +2385,7 @@ class Reminder extends DataClass implements Insertable<Reminder> {
       channel: data.channel.present ? data.channel.value : this.channel,
       fired: data.fired.present ? data.fired.value : this.fired,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
 
@@ -2274,14 +2398,23 @@ class Reminder extends DataClass implements Insertable<Reminder> {
           ..write('taskId: $taskId, ')
           ..write('channel: $channel, ')
           ..write('fired: $fired, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, title, fireAt, taskId, channel, fired, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    title,
+    fireAt,
+    taskId,
+    channel,
+    fired,
+    createdAt,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2292,7 +2425,8 @@ class Reminder extends DataClass implements Insertable<Reminder> {
           other.taskId == this.taskId &&
           other.channel == this.channel &&
           other.fired == this.fired &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
 }
 
 class RemindersCompanion extends UpdateCompanion<Reminder> {
@@ -2303,6 +2437,7 @@ class RemindersCompanion extends UpdateCompanion<Reminder> {
   final Value<String> channel;
   final Value<bool> fired;
   final Value<int> createdAt;
+  final Value<int> updatedAt;
   const RemindersCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
@@ -2311,6 +2446,7 @@ class RemindersCompanion extends UpdateCompanion<Reminder> {
     this.channel = const Value.absent(),
     this.fired = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
   });
   RemindersCompanion.insert({
     this.id = const Value.absent(),
@@ -2320,6 +2456,7 @@ class RemindersCompanion extends UpdateCompanion<Reminder> {
     this.channel = const Value.absent(),
     this.fired = const Value.absent(),
     required int createdAt,
+    this.updatedAt = const Value.absent(),
   }) : title = Value(title),
        fireAt = Value(fireAt),
        createdAt = Value(createdAt);
@@ -2331,6 +2468,7 @@ class RemindersCompanion extends UpdateCompanion<Reminder> {
     Expression<String>? channel,
     Expression<bool>? fired,
     Expression<int>? createdAt,
+    Expression<int>? updatedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2340,6 +2478,7 @@ class RemindersCompanion extends UpdateCompanion<Reminder> {
       if (channel != null) 'channel': channel,
       if (fired != null) 'fired': fired,
       if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
 
@@ -2351,6 +2490,7 @@ class RemindersCompanion extends UpdateCompanion<Reminder> {
     Value<String>? channel,
     Value<bool>? fired,
     Value<int>? createdAt,
+    Value<int>? updatedAt,
   }) {
     return RemindersCompanion(
       id: id ?? this.id,
@@ -2360,6 +2500,7 @@ class RemindersCompanion extends UpdateCompanion<Reminder> {
       channel: channel ?? this.channel,
       fired: fired ?? this.fired,
       createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 
@@ -2387,6 +2528,9 @@ class RemindersCompanion extends UpdateCompanion<Reminder> {
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
     return map;
   }
 
@@ -2399,7 +2543,8 @@ class RemindersCompanion extends UpdateCompanion<Reminder> {
           ..write('taskId: $taskId, ')
           ..write('channel: $channel, ')
           ..write('fired: $fired, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
@@ -2925,6 +3070,7 @@ typedef $$RoutinesTableCreateCompanionBuilder = RoutinesCompanion Function({
   Value<String?> note,
   Value<bool> enabled,
   required int createdAt,
+  Value<int> updatedAt,
 });
 typedef $$RoutinesTableUpdateCompanionBuilder = RoutinesCompanion Function({
   Value<int> id,
@@ -2936,6 +3082,7 @@ typedef $$RoutinesTableUpdateCompanionBuilder = RoutinesCompanion Function({
   Value<String?> note,
   Value<bool> enabled,
   Value<int> createdAt,
+  Value<int> updatedAt,
 });
 
 class $$RoutinesTableFilterComposer
@@ -2989,6 +3136,11 @@ class $$RoutinesTableFilterComposer
 
   ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3046,6 +3198,11 @@ class $$RoutinesTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$RoutinesTableAnnotationComposer
@@ -3087,6 +3244,9 @@ class $$RoutinesTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
 class $$RoutinesTableTableManager
@@ -3126,6 +3286,7 @@ class $$RoutinesTableTableManager
                 Value<String?> note = const Value.absent(),
                 Value<bool> enabled = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
               }) => RoutinesCompanion(
                 id: id,
                 name: name,
@@ -3136,6 +3297,7 @@ class $$RoutinesTableTableManager
                 note: note,
                 enabled: enabled,
                 createdAt: createdAt,
+                updatedAt: updatedAt,
               ),
           createCompanionCallback:
               ({
@@ -3148,6 +3310,7 @@ class $$RoutinesTableTableManager
                 Value<String?> note = const Value.absent(),
                 Value<bool> enabled = const Value.absent(),
                 required int createdAt,
+                Value<int> updatedAt = const Value.absent(),
               }) => RoutinesCompanion.insert(
                 id: id,
                 name: name,
@@ -3158,6 +3321,7 @@ class $$RoutinesTableTableManager
                 note: note,
                 enabled: enabled,
                 createdAt: createdAt,
+                updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -3409,6 +3573,7 @@ typedef $$CalendarEventsTableCreateCompanionBuilder =
       Value<bool> allDay,
       Value<int> color,
       required int createdAt,
+      Value<int> updatedAt,
     });
 typedef $$CalendarEventsTableUpdateCompanionBuilder =
     CalendarEventsCompanion Function({
@@ -3420,6 +3585,7 @@ typedef $$CalendarEventsTableUpdateCompanionBuilder =
       Value<bool> allDay,
       Value<int> color,
       Value<int> createdAt,
+      Value<int> updatedAt,
     });
 
 class $$CalendarEventsTableFilterComposer
@@ -3468,6 +3634,11 @@ class $$CalendarEventsTableFilterComposer
 
   ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3520,6 +3691,11 @@ class $$CalendarEventsTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CalendarEventsTableAnnotationComposer
@@ -3554,6 +3730,9 @@ class $$CalendarEventsTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
 class $$CalendarEventsTableTableManager
@@ -3597,6 +3776,7 @@ class $$CalendarEventsTableTableManager
                 Value<bool> allDay = const Value.absent(),
                 Value<int> color = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
               }) => CalendarEventsCompanion(
                 id: id,
                 title: title,
@@ -3606,6 +3786,7 @@ class $$CalendarEventsTableTableManager
                 allDay: allDay,
                 color: color,
                 createdAt: createdAt,
+                updatedAt: updatedAt,
               ),
           createCompanionCallback:
               ({
@@ -3617,6 +3798,7 @@ class $$CalendarEventsTableTableManager
                 Value<bool> allDay = const Value.absent(),
                 Value<int> color = const Value.absent(),
                 required int createdAt,
+                Value<int> updatedAt = const Value.absent(),
               }) => CalendarEventsCompanion.insert(
                 id: id,
                 title: title,
@@ -3626,6 +3808,7 @@ class $$CalendarEventsTableTableManager
                 allDay: allDay,
                 color: color,
                 createdAt: createdAt,
+                updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -3669,6 +3852,7 @@ typedef $$RemindersTableCreateCompanionBuilder = RemindersCompanion Function({
   Value<String> channel,
   Value<bool> fired,
   required int createdAt,
+  Value<int> updatedAt,
 });
 typedef $$RemindersTableUpdateCompanionBuilder = RemindersCompanion Function({
   Value<int> id,
@@ -3678,6 +3862,7 @@ typedef $$RemindersTableUpdateCompanionBuilder = RemindersCompanion Function({
   Value<String> channel,
   Value<bool> fired,
   Value<int> createdAt,
+  Value<int> updatedAt,
 });
 
 class $$RemindersTableFilterComposer
@@ -3721,6 +3906,11 @@ class $$RemindersTableFilterComposer
 
   ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3768,6 +3958,11 @@ class $$RemindersTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$RemindersTableAnnotationComposer
@@ -3799,6 +3994,9 @@ class $$RemindersTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
 class $$RemindersTableTableManager
@@ -3836,6 +4034,7 @@ class $$RemindersTableTableManager
                 Value<String> channel = const Value.absent(),
                 Value<bool> fired = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
               }) => RemindersCompanion(
                 id: id,
                 title: title,
@@ -3844,6 +4043,7 @@ class $$RemindersTableTableManager
                 channel: channel,
                 fired: fired,
                 createdAt: createdAt,
+                updatedAt: updatedAt,
               ),
           createCompanionCallback:
               ({
@@ -3854,6 +4054,7 @@ class $$RemindersTableTableManager
                 Value<String> channel = const Value.absent(),
                 Value<bool> fired = const Value.absent(),
                 required int createdAt,
+                Value<int> updatedAt = const Value.absent(),
               }) => RemindersCompanion.insert(
                 id: id,
                 title: title,
@@ -3862,6 +4063,7 @@ class $$RemindersTableTableManager
                 channel: channel,
                 fired: fired,
                 createdAt: createdAt,
+                updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(

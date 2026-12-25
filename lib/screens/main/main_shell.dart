@@ -17,7 +17,7 @@ import '../../screens/settings/settings_screen.dart' show themeModeOf;
 import '../../widgets/common.dart' show paletteOf;
 
 /// Waits until [DataScope] is open for the current identity, then shows the
-/// shell. Handles sign-in / sign-out / guest switching transparently.
+/// shell. Handles sign-in / sign-out transparently.
 class DataGate extends StatefulWidget {
   const DataGate({super.key, required this.child});
 

@@ -32,6 +32,7 @@ class Routines extends Table {
   TextColumn get note => text().nullable()();
   BoolColumn get enabled => boolean().withDefault(const Constant(true))();
   IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
 }
 
 /// A concrete instance of a routine on a specific day.
@@ -55,6 +56,7 @@ class CalendarEvents extends Table {
   /// ARGB color as int.
   IntColumn get color => integer().withDefault(const Constant(0xFF1E88E5))();
   IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
 }
 
 /// A reminder / alarm.
@@ -66,6 +68,7 @@ class Reminders extends Table {
   TextColumn get channel => text().withDefault(const Constant('reminders'))();
   BoolColumn get fired => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
 }
 
 /// Per-user key/value settings.
@@ -89,7 +92,20 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  // v1 -> v2: add `updated_at` to routines, events and reminders so
+  // two-way sync can merge with last-write-wins.
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.addColumn(routines, routines.updatedAt);
+            await m.addColumn(calendarEvents, calendarEvents.updatedAt);
+            await m.addColumn(reminders, reminders.updatedAt);
+          }
+        },
+      );
 
   // ---- Tasks ----
 

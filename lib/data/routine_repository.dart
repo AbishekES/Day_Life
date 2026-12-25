@@ -68,6 +68,7 @@ class RoutineRepository {
       note: Value(note ?? row.note),
       enabled: Value(enabled ?? row.enabled),
       createdAt: Value(row.createdAt),
+      updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
     ));
     // Day masks can no longer be represented, so instances are left as-is.
   }

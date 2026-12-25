@@ -70,6 +70,8 @@ class DataScope extends ChangeNotifier {
     _openedFor = id;
     await RoutineRepository(_db!).ensureToday();
     await ReminderRepository(_db!, _notifications).rescheduleAll();
+    // Cloud builds: refresh from the cloud in the background (best effort).
+    if (auth.cloudEnabled) unawaited(SyncService(_db!).syncNow());
     notifyListeners();
     return _db!;
   }

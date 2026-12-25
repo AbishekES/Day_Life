@@ -39,13 +39,15 @@ class ReminderRepository {
     int? taskId,
     String channel = NotificationService.remindersChannel,
   }) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
     final id = await db.insertReminder(RemindersCompanion.insert(
       title: title,
       fireAt: fireAt.millisecondsSinceEpoch,
       taskId: Value(taskId),
       channel: Value(channel),
       fired: const Value(false),
-      createdAt: DateTime.now().millisecondsSinceEpoch,
+      createdAt: now,
+      updatedAt: Value(now),
     ));
     await notifications.schedule(
       id: id,

@@ -38,6 +38,7 @@ class EventRepository {
     bool allDay = false,
     int color = 0xFF22D3EE,
   }) {
+    final now = DateTime.now().millisecondsSinceEpoch;
     return db.insertEvent(CalendarEventsCompanion.insert(
       title: title,
       location: Value(location),
@@ -45,7 +46,8 @@ class EventRepository {
       endAt: endAt.millisecondsSinceEpoch,
       allDay: Value(allDay),
       color: Value(color),
-      createdAt: DateTime.now().millisecondsSinceEpoch,
+      createdAt: now,
+      updatedAt: Value(now),
     ));
   }
 
@@ -68,6 +70,7 @@ class EventRepository {
       allDay: Value(allDay ?? row.allDay),
       color: Value(color ?? row.color),
       createdAt: Value(row.createdAt),
+      updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
     ));
   }
 
