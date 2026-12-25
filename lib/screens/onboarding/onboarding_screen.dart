@@ -61,7 +61,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       'Everything is stored in private local SQLite on this device. Sign in any time to back up your schedule across devices — your local data is carried over automatically.',
       [
         ('Local', 'SQLite database', Icons.storage),
-        ('Guest', 'Start without an account', Icons.person_outline),
         ('Cloud', 'Supabase sync', Icons.cloud),
       ],
     ),

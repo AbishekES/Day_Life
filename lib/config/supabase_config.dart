@@ -8,10 +8,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 ///              --dart-define=SUPABASE_ANON_KEY=eyJ...
 /// ```
 ///
-/// If the app is built without these, [isConfigured] is `false` and the
-/// application runs fully in offline-first local mode: all features still work
-/// against the local Drift database, cloud sync is a no-op, and authentication
-/// falls back to a local (guest-only) mode with a clear "not configured" hint.
+/// If the app is built without these, [isConfigured] is `false` and
+/// authentication is unavailable: sign-in / sign-up surface a clear
+/// "not configured" hint, so no account can be created until credentials
+/// are supplied. Local storage still works fully offline.
 class SupabaseConfig {
   SupabaseConfig._();
 

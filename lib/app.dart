@@ -104,7 +104,7 @@ final GoRouter _router = GoRouter(
 
     if (!auth.isInitialized) return null;
 
-    if (!auth.isAuthenticated && !auth.isGuest) {
+    if (!auth.isAuthenticated) {
       if (!isAuthRoute) return '/login';
     } else if (isAuthRoute) {
       return '/';

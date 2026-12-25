@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../state/data_scope.dart';
 import '../theme/app_theme.dart';
 import '../theme/daylife_colors.dart';
 
@@ -261,44 +259,6 @@ class ProgressRing extends StatelessWidget {
                         ?.copyWith(color: c.onSurfaceVariant),
                   ),
               ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Floating banner shown while in guest mode (local-only edits).
-class GuestBanner extends StatelessWidget {
-  const GuestBanner({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final scope = context.read<DataScope>();
-    if (!scope.requiresAuthToSave) return const SizedBox.shrink();
-    final c = paletteOf(context);
-    return Container(
-      margin: const EdgeInsets.fromLTRB(
-        AppTheme.pageMargin,
-        0,
-        AppTheme.pageMargin,
-        8,
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: c.tertiaryContainer.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(AppTheme.cornerMd),
-        border: Border.all(color: c.tertiaryContainer.withValues(alpha: 0.5)),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.cloud_off, size: 18, color: c.tertiary),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              'Guest mode — changes are kept on this device only. Sign in to keep them forever.',
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: c.tertiary),
             ),
           ),
         ],

@@ -5,12 +5,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/supabase_config.dart';
 
-/// Authentication + guest-mode state.
+/// Authentication state — account based. There is no guest mode; every user
+/// must sign in or create an account before accessing the app.
 ///
 /// When Supabase is configured at build time ([SupabaseConfig.isConfigured]),
 /// this drives real email/password auth with persistent sessions. When it is
-/// not configured, the provider still works but exposes [cloudEnabled] =
-/// `false` and surfaces a clear message so the UI can offer guest mode.
+/// not configured, auth is unavailable and the UI should surface a clear
+/// message so the user can configure credentials.
 class AuthProvider extends ChangeNotifier {
   AuthProvider();
 
@@ -23,14 +24,12 @@ class AuthProvider extends ChangeNotifier {
   bool _initialized = false;
   bool _busy = false;
   String? _lastError;
-  bool _guestMode = false;
 
   StreamSubscription<AuthState>? _sub;
 
   bool get isInitialized => _initialized;
   bool get isBusy => _busy;
   bool get isAuthenticated => _user != null;
-  bool get isGuest => _guestMode && _user == null;
   bool get cloudEnabled => SupabaseConfig.isConfigured;
   String? get lastError => _lastError;
   User? get user => _user;
@@ -40,21 +39,18 @@ class AuthProvider extends ChangeNotifier {
   String get displayName {
     final meta = _user?.userMetadata?['full_name'];
     if (meta is String && meta.isNotEmpty) return meta;
-    return email ?? 'Guest';
+    return email ?? 'User';
   }
 
   Future<void> init() async {
     if (SupabaseConfig.isConfigured) {
       _sub = _client.auth.onAuthStateChange.listen((data) {
         _user = data.session?.user;
-        if (data.session?.user != null) _guestMode = false;
         _lastError = null;
         notifyListeners();
       });
       final session = _client.auth.currentSession;
       _user = session?.user;
-    } else {
-      _user = null;
     }
     _initialized = true;
     notifyListeners();
@@ -133,7 +129,6 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
-    _guestMode = false;
     if (SupabaseConfig.isConfigured) {
       try {
         await _client.auth.signOut();
@@ -141,18 +136,6 @@ class AuthProvider extends ChangeNotifier {
     }
     _user = null;
     _lastError = null;
-    notifyListeners();
-  }
-
-  void enterGuestMode() {
-    _guestMode = true;
-    _user = null;
-    _lastError = null;
-    notifyListeners();
-  }
-
-  void exitGuestMode() {
-    _guestMode = false;
     notifyListeners();
   }
 

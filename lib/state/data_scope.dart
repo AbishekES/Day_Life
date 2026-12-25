@@ -13,12 +13,11 @@ import '../services/notification_service.dart';
 import '../services/sync_service.dart';
 import 'auth_provider.dart';
 
-/// Binds the signed-in identity (or guest mode) to its local database and
-/// exposes the repositories the screens use.
+/// Binds the signed-in identity to its local database and exposes the
+/// repositories the screens use.
 ///
-/// Guest mode: every feature works against `daylife_guest.db` with seeded
-/// demo data. Edits stay local; persisting to the cloud (and therefore a
-/// durable "save") requires authentication — see [requiresAuthToSave].
+/// Account based: every user has a private SQLite file
+/// (`daylife_<uid>.db`); all features work offline against it.
 class DataScope extends ChangeNotifier {
   DataScope(this.auth)
       : _manager = DatabaseManager(),
@@ -27,7 +26,7 @@ class DataScope extends ChangeNotifier {
   factory DataScope.test(AuthProvider auth) {
     final scope = DataScope(auth);
     scope._db = DatabaseManager.openInMemory();
-    scope._openedFor = DatabaseManager.guestId;
+    scope._openedFor = 'test';
     return scope;
   }
 
@@ -49,10 +48,6 @@ class DataScope extends ChangeNotifier {
   AppDatabase get db => _db!;
 
   bool get isOpen => _db != null;
-  bool get isGuest => _openedFor == DatabaseManager.guestId;
-
-  /// Guest demo mode: local edits are allowed; cloud saving is not.
-  bool get requiresAuthToSave => isGuest;
 
   TaskRepository get tasks => TaskRepository(db);
   RoutineRepository get routines => RoutineRepository(db);
@@ -66,7 +61,10 @@ class DataScope extends ChangeNotifier {
   /// refreshes day-scoped state (today's routine instances, scheduled
   /// notifications).
   Future<AppDatabase> ensureOpen() async {
-    final id = auth.userId ?? DatabaseManager.guestId;
+    final id = auth.userId;
+    if (id == null) {
+      throw StateError('DataScope.ensureOpen() called with no signed-in user');
+    }
     if (_db != null && _openedFor == id) return _db!;
     _db = await _manager.open(id);
     _openedFor = id;

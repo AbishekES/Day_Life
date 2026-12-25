@@ -53,7 +53,6 @@ class HomeScreen extends StatelessWidget {
             vertical: 12,
           ),
           children: [
-            GuestBanner(),
             Text(greeting, style: Theme.of(context).textTheme.headlineMedium),
             Text(
               dateLabel,

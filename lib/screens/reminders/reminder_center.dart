@@ -40,7 +40,6 @@ class _ReminderCenterScreenState extends State<ReminderCenterScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppTheme.pageMargin),
         children: [
-          GuestBanner(),
           // ---- Sync & offline status card (design: "API Sync & Offline") ----
           Card(
             child: Padding(

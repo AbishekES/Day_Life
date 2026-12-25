@@ -43,7 +43,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppTheme.pageMargin),
         children: [
-          GuestBanner(),
           // ---- Account ----
           Card(
             child: Column(
@@ -60,19 +59,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           color: Color(0xFF00363E), fontWeight: FontWeight.w700),
                     ),
                   ),
-                  title: Text(auth.isGuest || auth.userId == null
-                      ? 'Guest session'
-                      : auth.displayName),
+                  title: Text(auth.displayName),
                   subtitle: Text(
-                    auth.email ?? 'Local demo data · not synced',
+                    auth.email ?? 'Local account',
                     style: const TextStyle(fontSize: 12, color: Color(0xFF8B9DA3)),
                   ),
                   trailing: StatusChip(
                     status: auth.isAuthenticated ? 'done' : 'pending',
                     label: auth.cloudEnabled
-                        ? (auth.isGuest || auth.userId == null
-                            ? 'Guest · local only'
-                            : 'Cloud account')
+                        ? 'Cloud account'
                         : 'Offline build',
                   ),
                 ),
@@ -84,18 +79,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Expanded(
                         child: FilledButton.icon(
                           onPressed: () async {
-                            if (auth.isGuest || auth.userId == null) {
-                              auth.exitGuestMode();
-                            } else {
-                              await auth.signOut();
-                            }
+                            await auth.signOut();
                             if (!context.mounted) return;
                             context.go('/login');
                           },
                           icon: const Icon(Icons.logout, size: 18),
-                          label: Text(auth.isGuest || auth.userId == null
-                              ? 'Exit guest mode'
-                              : 'Sign out'),
+                          label: const Text('Sign out'),
                         ),
                       ),
                     ],

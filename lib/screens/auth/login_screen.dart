@@ -51,7 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final auth = context.watch<AuthProvider>();
     return AuthScaffold(
       title: 'Welcome back',
-      subtitle: 'Sign in to sync your local schedule, or continue offline in Guest Mode.',
+      subtitle: 'Sign in to sync your local schedule, or continue offline.',
       body: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -121,7 +121,6 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
           ),
-          GuestModeCard(),
           Center(
             child: TextButton(
               onPressed: () => context.go('/register'),

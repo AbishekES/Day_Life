@@ -47,7 +47,6 @@ class _TimelineScreenState extends State<TimelineScreen> {
       child: ListView(
         padding: const EdgeInsets.all(AppTheme.pageMargin),
         children: [
-          GuestBanner(),
           // ---- Day picker row ----
           Row(
             children: [

@@ -35,7 +35,6 @@ class StatsScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppTheme.pageMargin),
       children: [
-        GuestBanner(),
         Text(
           'Statistics',
           style: Theme.of(context).textTheme.headlineSmall,

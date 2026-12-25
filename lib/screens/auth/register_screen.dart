@@ -47,8 +47,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           content: Text('Account created. If email confirmation is on, check your inbox.'),
         ),
       );
-      // Session may or may not exist depending on Supabase config; let the
-      // user continue (guest data is carried over on first sign-in).
+      // Session may or may not exist depending on Supabase config; let the user continue.
       context.go('/');
     }
   }
@@ -131,7 +130,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ],
             ),
           ),
-          GuestModeCard(),
           Center(
             child: TextButton(
               onPressed: () => context.go('/login'),

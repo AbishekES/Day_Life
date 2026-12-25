@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../database/app_database.dart' show Reminder;
-import '../../database/database_manager.dart';
 import '../../data/settings_repository.dart';
 import '../../state/auth_provider.dart';
 import '../../state/data_scope.dart';
@@ -36,7 +35,11 @@ class _DataGateState extends State<DataGate> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final scope = context.watch<DataScope>();
-    final wanted = auth.userId ?? DatabaseManager.guestId;
+    final wanted = auth.userId;
+    if (wanted == null) {
+      // Not signed in — stay on the splash; the router redirects to login.
+      return const _SplashGate();
+    }
     if (scope.isOpenFor(wanted)) {
       _pendingFor = wanted;
       _pending = null;

@@ -18,7 +18,6 @@ class PlannerScreen extends StatelessWidget {
       child: Scaffold(
         body: Column(
           children: [
-            const GuestBanner(),
             const TabBar(
               tabs: [
                 Tab(text: 'Routines'),
